@@ -1,7 +1,7 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 module.exports = async function handler(req, res) {
-  const { gameName, tagLine, region = 'EUNE', count = 20 } = req.query;
+  const { gameName, tagLine, region = 'EUNE', count = 40, start = 0 } = req.query;
   const API_KEY = process.env.RIOT_API_KEY;
 
   if (!API_KEY) {
@@ -22,8 +22,9 @@ module.exports = async function handler(req, res) {
     }
     const { puuid } = await accRes.json();
 
-    const matchCount = Math.min(Number(count) || 20, 40);
-    const idsUrl = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=420&start=0&count=${matchCount}`;
+    const matchCount = Math.min(Number(count) || 40, 40);
+    const startIndex = Math.max(Number(start) || 0, 0);
+    const idsUrl = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=420&start=${startIndex}&count=${matchCount}`;
     const idsRes = await fetch(idsUrl, { headers });
     if (!idsRes.ok) {
       return res.status(idsRes.status).json({ error: `Błąd listy meczów (status ${idsRes.status}).` });
@@ -71,6 +72,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       riotId: `${gameName}#${tagLine}`,
       region,
+      start: startIndex,
       matches,
     });
   } catch (err) {
