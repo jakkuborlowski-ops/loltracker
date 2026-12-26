@@ -7,22 +7,25 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0f1117; color: #e6e8ee; margin: 0; padding: 24px; }
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
     h1 { font-size: 24px; margin: 0 0 18px; }
-    h2 { font-size: 18px; margin: 0 0 12px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    h3 { font-size: 16px; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .card { background: #161922; border: 1px solid #262b3b; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select, button { background: #0f1117; color: #e6e8ee; border: 1px solid #30374c; border-radius: 6px; padding: 9px 12px; font-size: 14px; }
     input { flex: 1; min-width: 220px; }
     button { background: #3b82f6; border-color: #3b82f6; font-weight: 600; cursor: pointer; }
     button:hover { background: #2563eb; }
+    button.secondary { background: #1f2433; border-color: #30374c; }
+    button.secondary:hover { background: #2a3144; }
     button.danger { background: transparent; border-color: #ef4444; color: #ef4444; padding: 5px 10px; font-size: 12px; }
     button.danger:hover { background: rgba(239, 68, 68, 0.15); }
     .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #232838; }
     .acc-item:last-child { border-bottom: none; }
     .muted { color: #94a3b8; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #232838; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #232838; }
     th { color: #94a3b8; font-weight: 600; }
     .win-high { color: #22c55e; font-weight: 600; }
     .win-mid { color: #eab308; font-weight: 600; }
@@ -48,43 +51,44 @@
 
       <div class="row" style="margin-top: 14px;">
         <select id="countSelect">
-          <option value="10">Ostatnie 10 gier / konto</option>
-          <option value="20">Ostatnie 20 gier / konto</option>
-          <option value="40" selected>Ostatnie 40 gier / konto</option>
+          <option value="10">Pobierz ostatnie 10 gier / konto</option>
+          <option value="20">Pobierz ostatnie 20 gier / konto</option>
+          <option value="40" selected>Pobierz ostatnie 40 gier / konto</option>
         </select>
-        <button id="fetchBtn">Pobierz i połącz statystyki</button>
+        <button id="fetchBtn">Pobierz i dopisz nowe mecze</button>
+        <button id="clearHistoryBtn" class="secondary">Wyczyść zapisaną historię</button>
         <span id="statusText" class="muted"></span>
       </div>
     </div>
 
     <div class="card">
-      <h2>Łączne statystyki (wszystkie konta)</h2>
-      <div id="summaryText" class="muted">Brak danych. Dodaj konta i kliknij „Pobierz i połącz statystyki”.</div>
-      <div id="rolesContainer"></div>
+      <h2>Podsumowanie ogólne (wszystkie zapisane mecze)</h2>
+      <div id="summaryText" class="muted">Brak zapisanych meczów.</div>
+      <div id="rolesOverviewContainer"></div>
     </div>
 
-    <div class="card">
-      <h2>Championy (łącznie z wszystkich kont)</h2>
-      <div id="champsContainer" class="muted">Brak danych.</div>
-    </div>
+    <div id="roleTablesContainer"></div>
   </div>
 
   <script>
-    const ROLE_NAMES = {
-      TOP: 'Top',
-      JUNGLE: 'Jungle',
-      MIDDLE: 'Mid',
-      BOTTOM: 'ADC',
-      UTILITY: 'Support'
-    };
+    const ROLES_ORDER = [
+      { key: 'TOP', label: 'Top' },
+      { key: 'JUNGLE', label: 'Jungle' },
+      { key: 'MIDDLE', label: 'Mid' },
+      { key: 'BOTTOM', label: 'ADC' },
+      { key: 'UTILITY', label: 'Support' }
+    ];
 
-    const storageKey = 'lol_tracker_accounts_v1';
-    let accounts = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const ACCOUNTS_KEY = 'lol_tracker_accounts_v1';
+    const MATCHES_KEY = 'lol_tracker_matches_v1';
 
-    const saveAccounts = () => localStorage.setItem(storageKey, JSON.stringify(accounts));
+    let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
+    // Przechowujemy mecze jako obiekt { [matchId]: matchData }, żeby uniknąć duplikatów
+    let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
 
+    const saveAccounts = () => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    const saveMatches = () => localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
     const wrClass = (wr) => (wr >= 55 ? 'win-high' : wr >= 48 ? 'win-mid' : 'win-low');
 
     const formatKda = (k, d, a, g) => {
@@ -95,6 +99,8 @@
       const ratio = d === 0 ? 'Perfect' : ((k + a) / d).toFixed(2);
       return `${avgK} / ${avgD} / ${avgA} (${ratio})`;
     };
+
+    const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
 
     function renderAccounts() {
       const list = document.getElementById('accountsList');
@@ -111,6 +117,140 @@
           </div>`
         )
         .join('');
+    }
+
+    function renderStats() {
+      const allMatches = Object.values(savedMatches);
+      const summary = document.getElementById('summaryText');
+      const rolesOverview = document.getElementById('rolesOverviewContainer');
+      const roleTables = document.getElementById('roleTablesContainer');
+
+      if (!allMatches.length) {
+        summary.textContent = 'Brak zapisanych meczów. Dodaj konta i kliknij „Pobierz i dopisz nowe mecze”.';
+        rolesOverview.innerHTML = '';
+        roleTables.innerHTML = '';
+        return;
+      }
+
+      const roleTotals = {};
+      const roleChamps = {};
+      for (const r of ROLES_ORDER) {
+        roleTotals[r.key] = emptyBucket();
+        roleChamps[r.key] = {};
+      }
+
+      let totalGames = 0, totalWins = 0, totalK = 0, totalD = 0, totalA = 0;
+
+      for (const m of allMatches) {
+        const w = m.win ? 1 : 0;
+        totalGames += 1;
+        totalWins += w;
+        totalK += m.kills;
+        totalD += m.deaths;
+        totalA += m.assists;
+
+        if (roleTotals[m.role]) {
+          const rt = roleTotals[m.role];
+          rt.games += 1;
+          rt.wins += w;
+          rt.kills += m.kills;
+          rt.deaths += m.deaths;
+          rt.assists += m.assists;
+
+          if (!roleChamps[m.role][m.champion]) {
+            roleChamps[m.role][m.champion] = emptyBucket();
+          }
+          const rc = roleChamps[m.role][m.champion];
+          rc.games += 1;
+          rc.wins += w;
+          rc.kills += m.kills;
+          rc.deaths += m.deaths;
+          rc.assists += m.assists;
+        }
+      }
+
+      const globalWr = ((totalWins / totalGames) * 100).toFixed(1);
+      summary.innerHTML = `Zapisanych meczów: <strong>${totalGames}</strong> | W / L: <strong>${totalWins} / ${totalGames - totalWins}</strong> | Globalne WR: <span class="${wrClass(globalWr)}">${globalWr}%</span> | Średnie KDA: <strong>${formatKda(totalK, totalD, totalA, totalGames)}</strong>`;
+
+      rolesOverview.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Rola</th>
+              <th>Gry</th>
+              <th>W / L</th>
+              <th>Winratio</th>
+              <th>Średnie K / D / A (Ratio)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ROLES_ORDER.map(({ key, label }) => {
+              const s = roleTotals[key];
+              if (!s.games) return '';
+              const wr = ((s.wins / s.games) * 100).toFixed(1);
+              return `
+                <tr>
+                  <td><strong>${label}</strong></td>
+                  <td>${s.games}</td>
+                  <td>${s.wins} / ${s.games - s.wins}</td>
+                  <td class="${wrClass(wr)}">${wr}%</td>
+                  <td>${formatKda(s.kills, s.deaths, s.assists, s.games)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // 5 osobnych tabel dla ról
+      roleTables.innerHTML = ROLES_ORDER.map(({ key, label }) => {
+        const s = roleTotals[key];
+        const champsList = Object.entries(roleChamps[key]).sort((a, b) => b[1].games - a[1].games);
+
+        if (!s.games) {
+          return `
+            <div class="card">
+              <h3><span>${label}</span><span class="muted">0 gier</span></h3>
+              <div class="muted">Brak zapisanych gier na tej roli.</div>
+            </div>`;
+        }
+
+        const roleWr = ((s.wins / s.games) * 100).toFixed(1);
+        return `
+          <div class="card">
+            <h3>
+              <span>${label}</span>
+              <span class="muted">
+                ${s.games} gier | ${s.wins}W / ${s.games - s.wins}L |
+                <span class="${wrClass(roleWr)}">${roleWr}%</span> |
+                KDA: ${formatKda(s.kills, s.deaths, s.assists, s.games)}
+              </span>
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Champion</th>
+                  <th>Gry</th>
+                  <th>W / L</th>
+                  <th>Winratio</th>
+                  <th>Średnie K / D / A (Ratio)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${champsList.map(([champ, cs]) => {
+                  const wr = ((cs.wins / cs.games) * 100).toFixed(1);
+                  return `
+                    <tr>
+                      <td><strong>${champ}</strong></td>
+                      <td>${cs.games}</td>
+                      <td>${cs.wins} / ${cs.games - cs.wins}</td>
+                      <td class="${wrClass(wr)}">${wr}%</td>
+                      <td>${formatKda(cs.kills, cs.deaths, cs.assists, cs.games)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }).join('');
     }
 
     window.removeAccount = (index) => {
@@ -133,23 +273,20 @@
       renderAccounts();
     });
 
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      if (!confirm('Na pewno chcesz usunąć wszystkie zapisane mecze z tej przeglądarki?')) return;
+      savedMatches = {};
+      saveMatches();
+      renderStats();
+      document.getElementById('statusText').textContent = 'Historia wyczyszczona.';
+    });
+
     document.getElementById('fetchBtn').addEventListener('click', async () => {
       if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
 
       const count = document.getElementById('countSelect').value;
       const statusText = document.getElementById('statusText');
-      statusText.textContent = 'Pobieram dane...';
-
-      const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
-      const totalRoles = {
-        TOP: emptyBucket(),
-        JUNGLE: emptyBucket(),
-        MIDDLE: emptyBucket(),
-        BOTTOM: emptyBucket(),
-        UTILITY: emptyBucket()
-      };
-      const totalChamps = {};
-      let totalWins = 0, totalGames = 0, totalK = 0, totalD = 0, totalA = 0;
+      let addedCount = 0;
       const errors = [];
 
       for (let idx = 0; idx < accounts.length; idx++) {
@@ -164,28 +301,11 @@
             continue;
           }
 
-          totalWins += data.totalWins || 0;
-          totalGames += data.totalGames || 0;
-          totalK += data.totalKills || 0;
-          totalD += data.totalDeaths || 0;
-          totalA += data.totalAssists || 0;
-
-          for (const [role, st] of Object.entries(data.roles || {})) {
-            if (!totalRoles[role]) continue;
-            totalRoles[role].games += st.games || 0;
-            totalRoles[role].wins += st.wins || 0;
-            totalRoles[role].kills += st.kills || 0;
-            totalRoles[role].deaths += st.deaths || 0;
-            totalRoles[role].assists += st.assists || 0;
-          }
-
-          for (const [champ, st] of Object.entries(data.champions || {})) {
-            if (!totalChamps[champ]) totalChamps[champ] = emptyBucket();
-            totalChamps[champ].games += st.games || 0;
-            totalChamps[champ].wins += st.wins || 0;
-            totalChamps[champ].kills += st.kills || 0;
-            totalChamps[champ].deaths += st.deaths || 0;
-            totalChamps[champ].assists += st.assists || 0;
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) {
+              savedMatches[m.id] = m;
+              addedCount += 1;
+            }
           }
         } catch (e) {
           errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`);
@@ -194,84 +314,15 @@
         if (idx < accounts.length - 1) await sleep(1200);
       }
 
-      statusText.textContent = errors.length ? `Gotowe z błędami: ${errors.join(' | ')}` : 'Gotowe!';
-
-      const summary = document.getElementById('summaryText');
-      const rolesContainer = document.getElementById('rolesContainer');
-      const champsContainer = document.getElementById('champsContainer');
-
-      if (totalGames === 0) {
-        summary.textContent = 'Brak gier rankingowych (Solo/Duo) do wyświetlenia.';
-        rolesContainer.innerHTML = '';
-        champsContainer.innerHTML = '<div class="muted">Brak danych.</div>';
-        return;
-      }
-
-      const globalWr = ((totalWins / totalGames) * 100).toFixed(1);
-      summary.innerHTML = `Łącznie gier: <strong>${totalGames}</strong> | Wygrane: <strong>${totalWins}</strong> | Przegrane: <strong>${totalGames - totalWins}</strong> | Globalne WR: <span class="${wrClass(globalWr)}">${globalWr}%</span> | Średnie KDA: <strong>${formatKda(totalK, totalD, totalA, totalGames)}</strong>`;
-
-      const sortedRoles = Object.entries(totalRoles)
-        .filter(([, s]) => s.games > 0)
-        .sort((a, b) => b[1].games - a[1].games);
-
-      rolesContainer.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Rola</th>
-              <th>Gry</th>
-              <th>W / L</th>
-              <th>Winratio</th>
-              <th>Średnie K / D / A (Ratio)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sortedRoles.map(([role, s]) => {
-              const wr = ((s.wins / s.games) * 100).toFixed(1);
-              return `
-                <tr>
-                  <td>${ROLE_NAMES[role] || role}</td>
-                  <td>${s.games}</td>
-                  <td>${s.wins} / ${s.games - s.wins}</td>
-                  <td class="${wrClass(wr)}">${wr}%</td>
-                  <td>${formatKda(s.kills, s.deaths, s.assists, s.games)}</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
-
-      const sortedChamps = Object.entries(totalChamps).sort((a, b) => b[1].games - a[1].games);
-
-      champsContainer.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Champion</th>
-              <th>Gry</th>
-              <th>W / L</th>
-              <th>Winratio</th>
-              <th>Średnie K / D / A (Ratio)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sortedChamps.map(([champ, s]) => {
-              const wr = ((s.wins / s.games) * 100).toFixed(1);
-              return `
-                <tr>
-                  <td><strong>${champ}</strong></td>
-                  <td>${s.games}</td>
-                  <td>${s.wins} / ${s.games - s.wins}</td>
-                  <td class="${wrClass(wr)}">${wr}%</td>
-                  <td>${formatKda(s.kills, s.deaths, s.assists, s.games)}</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length
+        ? `Dodano ${addedCount} nowych meczów. Błędy: ${errors.join(' | ')}`
+        : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
     });
 
     renderAccounts();
+    renderStats();
   </script>
 </body>
 </html>
