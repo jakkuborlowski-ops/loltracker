@@ -30,31 +30,9 @@ module.exports = async function handler(req, res) {
     }
     const matchIds = await idsRes.json();
 
-    const createEmptyBucket = () => ({
-      wins: 0,
-      games: 0,
-      kills: 0,
-      deaths: 0,
-      assists: 0,
-    });
-
-    const roles = {
-      TOP: createEmptyBucket(),
-      JUNGLE: createEmptyBucket(),
-      MIDDLE: createEmptyBucket(),
-      BOTTOM: createEmptyBucket(),
-      UTILITY: createEmptyBucket(),
-    };
-
-    const champions = {};
-    let totalWins = 0;
-    let totalGames = 0;
-    let totalKills = 0;
-    let totalDeaths = 0;
-    let totalAssists = 0;
-
-    // Mniejszy chunk + pauza, żeby nie wpaść w limit 429 Riotu
+    const matches = [];
     const chunkSize = 4;
+
     for (let i = 0; i < matchIds.length; i += chunkSize) {
       const chunk = matchIds.slice(i, i + chunkSize);
       const responses = await Promise.all(
@@ -67,40 +45,22 @@ module.exports = async function handler(req, res) {
 
       for (const match of responses) {
         if (!match?.info?.participants) continue;
-        if (match.info.gameDuration < 300) continue;
+        if (match.info.gameDuration < 300) continue; // pomija remake
 
         const me = match.info.participants.find((p) => p.puuid === puuid);
         if (!me) continue;
 
-        const pos = me.teamPosition;
-        const champ = me.championName || 'Unknown';
-        const k = me.kills || 0;
-        const d = me.deaths || 0;
-        const a = me.assists || 0;
-        const w = me.win ? 1 : 0;
-
-        if (roles[pos]) {
-          roles[pos].games += 1;
-          roles[pos].wins += w;
-          roles[pos].kills += k;
-          roles[pos].deaths += d;
-          roles[pos].assists += a;
-        }
-
-        if (!champions[champ]) {
-          champions[champ] = createEmptyBucket();
-        }
-        champions[champ].games += 1;
-        champions[champ].wins += w;
-        champions[champ].kills += k;
-        champions[champ].deaths += d;
-        champions[champ].assists += a;
-
-        totalGames += 1;
-        totalWins += w;
-        totalKills += k;
-        totalDeaths += d;
-        totalAssists += a;
+        matches.push({
+          id: match.metadata.matchId,
+          account: `${gameName}#${tagLine}`,
+          timestamp: match.info.gameCreation || 0,
+          role: me.teamPosition || 'UNKNOWN',
+          champion: me.championName || 'Unknown',
+          win: Boolean(me.win),
+          kills: me.kills || 0,
+          deaths: me.deaths || 0,
+          assists: me.assists || 0,
+        });
       }
 
       if (i + chunkSize < matchIds.length) {
@@ -111,13 +71,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       riotId: `${gameName}#${tagLine}`,
       region,
-      totalWins,
-      totalGames,
-      totalKills,
-      totalDeaths,
-      totalAssists,
-      roles,
-      champions,
+      matches,
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
