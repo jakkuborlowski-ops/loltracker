@@ -89,7 +89,10 @@
 
     /* Tabele */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 6px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border-color); text-transform: uppercase; }
+    th { text-align: left; padding: 6px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border-color); text-transform: uppercase; user-select: none; }
+    th.sortable { cursor: pointer; transition: color 0.15s; }
+    th.sortable:hover { color: #fff; }
+    th.active-sort { color: var(--blue-accent); }
     td { padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
 
@@ -171,11 +174,17 @@
     let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
     let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
 
+    // Stan sortowania osobny dla każdej roli
+    const roleSortState = {};
+    for (const r of ROLES_ORDER) {
+      roleSortState[r.key] = { key: 'games', dir: 'desc' };
+    }
+
     const saveAccounts = () => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
     const saveMatches = () => localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    const wrClass = (wr) => (wr >= 55 ? 'win-high' : wr >= 48 ? 'win-mid' : 'win-low');
+    const getKdaValue = (s) => (s.deaths === 0 ? Infinity : (s.kills + s.assists) / s.deaths);
 
     const getKdaClass = (ratio) => {
       if (ratio === 'Perfect') return 'kda-gold';
@@ -202,6 +211,23 @@
     };
 
     const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
+
+    window.sortRoleTable = (roleKey, sortKey) => {
+      const current = roleSortState[roleKey];
+      if (current.key === sortKey) {
+        current.dir = current.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        current.key = sortKey;
+        current.dir = 'desc';
+      }
+      renderStats();
+    };
+
+    function getSortArrow(roleKey, colKey) {
+      const s = roleSortState[roleKey];
+      if (s.key !== colKey) return '';
+      return s.dir === 'desc' ? ' ▼' : ' ▲';
+    }
 
     function renderAccounts() {
       const list = document.getElementById('accountsList');
@@ -309,7 +335,27 @@
 
       roleTables.innerHTML = ROLES_ORDER.map(({ key, label }) => {
         const s = roleTotals[key];
-        const champsList = Object.entries(roleChamps[key]).sort((a, b) => b[1].games - a[1].games);
+        const sortCfg = roleSortState[key];
+
+        const champsList = Object.entries(roleChamps[key]).sort((a, b) => {
+          const sa = a[1];
+          const sb = b[1];
+          let valA, valB;
+
+          if (sortCfg.key === 'wr') {
+            valA = sa.wins / sa.games;
+            valB = sb.wins / sb.games;
+          } else if (sortCfg.key === 'kda') {
+            valA = getKdaValue(sa);
+            valB = getKdaValue(sb);
+          } else {
+            valA = sa.games;
+            valB = sb.games;
+          }
+
+          if (valA === valB) return sb.games - sa.games;
+          return sortCfg.dir === 'desc' ? valB - valA : valA - valB;
+        });
 
         if (!s.games) {
           return `
@@ -342,10 +388,10 @@
                 <thead>
                   <tr>
                     <th>Champ</th>
-                    <th style="text-align:center;">Gry</th>
+                    <th class="sortable ${sortCfg.key === 'games' ? 'active-sort' : ''}" style="text-align:center;" onclick="sortRoleTable('${key}', 'games')">Gry${getSortArrow(key, 'games')}</th>
                     <th>W / L</th>
-                    <th>WR</th>
-                    <th>KDA</th>
+                    <th class="sortable ${sortCfg.key === 'wr' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'wr')">WR${getSortArrow(key, 'wr')}</th>
+                    <th class="sortable ${sortCfg.key === 'kda' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'kda')">KDA${getSortArrow(key, 'kda')}</th>
                   </tr>
                 </thead>
                 <tbody>
