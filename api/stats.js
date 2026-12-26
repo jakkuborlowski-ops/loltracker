@@ -3,6 +3,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 module.exports = async function handler(req, res) {
   const { gameName, tagLine, region = 'EUNE', count = 40, start = 0 } = req.query;
   const API_KEY = process.env.RIOT_API_KEY;
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const SUPABASE_KEY = process.env.SUPABASE_KEY;
 
   if (!API_KEY) {
     return res.status(500).json({ error: 'Brak ustawionego RIOT_API_KEY w zmiennych środowiskowych Vercel.' });
@@ -46,7 +48,7 @@ module.exports = async function handler(req, res) {
 
       for (const match of responses) {
         if (!match?.info?.participants) continue;
-        if (match.info.gameDuration < 300) continue; // pomija remake
+        if (match.info.gameDuration < 300) continue;
 
         const me = match.info.participants.find((p) => p.puuid === puuid);
         if (!me) continue;
@@ -67,6 +69,20 @@ module.exports = async function handler(req, res) {
       if (i + chunkSize < matchIds.length) {
         await sleep(350);
       }
+    }
+
+    // Zapis do Supabase (upsert bez nadpisywania/duplikatów)
+    if (SUPABASE_URL && SUPABASE_KEY && matches.length > 0) {
+      await fetch(`${SUPABASE_URL}/rest/v1/matches?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=ignore-duplicates',
+        },
+        body: JSON.stringify(matches),
+      });
     }
 
     return res.status(200).json({
