@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL Multi-Account Role Tracker</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --win: #22c55e;
+      --loss: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 900px;
+      margin-inline: auto;
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button {
+      background: #111318;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    button.secondary { background: transparent; border-color: var(--border); }
+    button.danger { background: transparent; border-color: var(--loss); color: var(--loss); padding: 4px 8px; font-size: 0.8rem; }
+    .account-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .account-item:last-child { border-bottom: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.85rem; }
+    .good { color: var(--win); font-weight: 600; }
+    .bad { color: var(--loss); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    #status { margin-top: 8px; font-size: 0.9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>LoL Multi-Account Role Tracker</h1>
+
+  <div class="card">
+    <div class="row">
+      <input id="riotId" type="text" placeholder="Nick#TAG (np. Faker#KR1)" style="flex: 1; min-width: 200px;" />
+      <select id="region">
+        <option value="EUNE">EUNE</option>
+        <option value="EUW">EUW</option>
+        <option value="NA">NA</option>
+      </select>
+      <button onclick="addAccount()">Dodaj konto</button>
+    </div>
+    <div id="accountsList" style="margin-top: 12px;"></div>
+    <div class="row" style="margin-top: 12px; align-items: center;">
+      <select id="matchCount">
+        <option value="10">Ostatnie 10 gier / konto</option>
+        <option value="20" selected>Ostatnie 20 gier / konto</option>
+        <option value="30">Ostatnie 30 gier / konto</option>
+        <option value="40">Ostatnie 40 gier / konto</option>
+      </select>
+      <button onclick="loadAllStats()">Pobierz i połącz statystyki</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top: 0; font-size: 1.15rem;">Łączne winratio (wszystkie konta)</h2>
+    <div id="summary" class="muted">Brak danych. Dodaj konta i kliknij „Pobierz i połącz statystyki”.</div>
+    <table id="rolesTable" style="display: none;">
+      <thead>
+        <tr>
+          <th>Rola</th>
+          <th>Gry</th>
+          <th>Wygrane</th>
+          <th>Przegrane</th>
+          <th>Winratio</th>
+        </tr>
+      </thead>
+      <tbody id="rolesBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const ROLE_NAMES = {
+      TOP: 'Top',
+      JUNGLE: 'Jungle',
+      MIDDLE: 'Mid',
+      BOTTOM: 'ADC',
+      UTILITY: 'Support'
+    };
+
+    let accounts = JSON.parse(localStorage.getItem('lol_accounts') || '[]');
+
+    function saveAccounts() {
+      localStorage.setItem('lol_accounts', JSON.stringify(accounts));
+      renderAccounts();
+    }
+
+    function addAccount() {
+      const input = document.getElementById('riotId').value.trim();
+      const region = document.getElementById('region').value;
+      if (!input.includes('#')) {
+        alert('Podaj pełny Riot ID w formacie Nick#TAG');
+        return;
+      }
+      const [gameName, tagLine] = input.split('#');
+      if (!gameName || !tagLine) return;
+
+      accounts.push({ gameName: gameName.trim(), tagLine: tagLine.trim(), region });
+      document.getElementById('riotId').value = '';
+      saveAccounts();
+    }
+
+    function removeAccount(index) {
+      accounts.splice(index, 1);
+      saveAccounts();
+    }
+
+    function renderAccounts() {
+      const el = document.getElementById('accountsList');
+      if (!accounts.length) {
+        el.innerHTML = '<div class="muted">Nie dodano jeszcze żadnych kont.</div>';
+        return;
+      }
+      el.innerHTML = accounts.map((acc, i) => `
+        <div class="account-item">
+          <span><strong>${acc.gameName}#${acc.tagLine}</strong> <span class="muted">(${acc.region})</span></span>
+          <button class="danger" onclick="removeAccount(${i})">Usuń</button>
+        </div>
+      `).join('');
+    }
+
+    async function loadAllStats() {
+      if (!accounts.length) {
+        alert('Najpierw dodaj przynajmniej jedno konto.');
+        return;
+      }
+      const status = document.getElementById('status');
+      const count = document.getElementById('matchCount').value;
+      status.textContent = 'Pobieranie danych...';
+
+      const combined = {
+        totalWins: 0,
+        totalGames: 0,
+        roles: {
+          TOP: { wins: 0, games: 0 },
+          JUNGLE: { wins: 0, games: 0 },
+          MIDDLE: { wins: 0, games: 0 },
+          BOTTOM: { wins: 0, games: 0 },
+          UTILITY: { wins: 0, games: 0 }
+        }
+      };
+
+      const errors = [];
+
+      for (const acc of accounts) {
+        try {
+          const url = `/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${acc.region}&count=${count}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!res.ok) {
+            errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error}`);
+            continue;
+          }
+          combined.totalWins += data.totalWins;
+          combined.totalGames += data.totalGames;
+          for (const key of Object.keys(combined.roles)) {
+            combined.roles[key].wins += data.roles[key]?.wins || 0;
+            combined.roles[key].games += data.roles[key]?.games || 0;
+          }
+        } catch (e) {
+          errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`);
+        }
+      }
+
+      renderResults(combined);
+      status.textContent = errors.length
+        ? `Gotowe z błędami: ${errors.join(' | ')}`
+        : 'Gotowe.';
+    }
+
+    function renderResults(data) {
+      const summary = document.getElementById('summary');
+      const table = document.getElementById('rolesTable');
+      const tbody = document.getElementById('rolesBody');
+
+      if (!data.totalGames) {
+        summary.textContent = 'Brak gier rankingowych (Solo/Duo) do wyświetlenia.';
+        table.style.display = 'none';
+        return;
+      }
+
+      const globalWr = ((data.totalWins / data.totalGames) * 100).toFixed(1);
+      summary.innerHTML = `Łącznie gier: <strong>${data.totalGames}</strong> | Wygrane: <strong>${data.totalWins}</strong> | Przegrane: <strong>${data.totalGames - data.totalWins}</strong> | Globalne WR: <strong class="${globalWr >= 50 ? 'good' : 'bad'}">${globalWr}%</strong>`;
+
+      const rows = Object.entries(data.roles)
+        .filter(([, s]) => s.games > 0)
+        .sort((a, b) => b[1].games - a[1].games)
+        .map(([role, s]) => {
+          const wr = ((s.wins / s.games) * 100).toFixed(1);
+          const cls = wr >= 50 ? 'good' : 'bad';
+          return `
+            <tr>
+              <td>${ROLE_NAMES[role]}</td>
+              <td>${s.games}</td>
+              <td>${s.wins}</td>
+              <td>${s.games - s.wins}</td>
+              <td class="${cls}">${wr}%</td>
+            </tr>
+          `;
+        });
+
+      tbody.innerHTML = rows.join('');
+      table.style.display = 'table';
+    }
+
+    renderAccounts();
+  </script>
+</body>
+</html>
