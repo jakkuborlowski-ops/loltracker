@@ -144,6 +144,7 @@
           <option value="40" selected>Pobierz ostatnie 40 gier / konto</option>
         </select>
         <button id="fetchBtn">Pobierz i dopisz nowe mecze</button>
+        <button id="fetchOlderBtn" class="secondary">Pobierz starsze mecze (+40)</button>
         <button id="clearHistoryBtn" class="secondary">Wyczyść zapisaną historię</button>
         <span id="statusText" class="status-text"></span>
       </div>
@@ -174,7 +175,6 @@
     let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
     let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
 
-    // Stan sortowania osobny dla każdej roli
     const roleSortState = {};
     for (const r of ROLES_ORDER) {
       roleSortState[r.key] = { key: 'games', dir: 'desc' };
@@ -491,9 +491,50 @@
         : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
     });
 
+    document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+
+      const statusText = document.getElementById('statusText');
+      let addedCount = 0;
+      const errors = [];
+
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        const accId = `${acc.gameName}#${acc.tagLine}`;
+        const alreadySaved = Object.values(savedMatches).filter((m) => m.account === accId).length;
+
+        statusText.textContent = `Pobieram starsze: ${accId} (od #${alreadySaved + 1})...`;
+        try {
+          const url = `/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=40&start=${alreadySaved}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!res.ok) {
+            errors.push(`${accId}: ${data.error || res.status}`);
+            continue;
+          }
+
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) {
+              savedMatches[m.id] = m;
+              addedCount += 1;
+            }
+          }
+        } catch (e) {
+          errors.push(`${accId}: błąd połączenia`);
+        }
+
+        if (idx < accounts.length - 1) await sleep(1200);
+      }
+
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length
+        ? `Dopisano ${addedCount} starszych meczów. Błędy: ${errors.join(' | ')}`
+        : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
+    });
+
     renderAccounts();
     renderStats();
   </script>
 </body>
 </html>
-<button id="fetchOlderBtn" class="secondary">Pobierz starsze mecze (+40)</button>
