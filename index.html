@@ -5,103 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LoL Multi-Account Role Tracker</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --text: #e6e8ee;
-      --muted: #9aa3b2;
-      --accent: #3b82f6;
-      --win: #22c55e;
-      --loss: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--text);
-      max-width: 900px;
-      margin-inline: auto;
-    }
-    h1 { margin-top: 0; font-size: 1.5rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input, select, button {
-      background: #111318;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.95rem;
-    }
-    button { cursor: pointer; background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    button.secondary { background: transparent; border-color: var(--border); }
-    button.danger { background: transparent; border-color: var(--loss); color: var(--loss); padding: 4px 8px; font-size: 0.8rem; }
-    .account-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .account-item:last-child { border-bottom: none; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.85rem; }
-    .good { color: var(--win); font-weight: 600; }
-    .bad { color: var(--loss); font-weight: 600; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    #status { margin-top: 8px; font-size: 0.9rem; color: var(--muted); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f1117; color: #e6e8ee; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 24px; margin: 0 0 18px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .card { background: #161922; border: 1px solid #262b3b; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, button { background: #0f1117; color: #e6e8ee; border: 1px solid #30374c; border-radius: 6px; padding: 9px 12px; font-size: 14px; }
+    input { flex: 1; min-width: 220px; }
+    button { background: #3b82f6; border-color: #3b82f6; font-weight: 600; cursor: pointer; }
+    button:hover { background: #2563eb; }
+    button.danger { background: transparent; border-color: #ef4444; color: #ef4444; padding: 5px 10px; font-size: 12px; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.15); }
+    .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #232838; }
+    .acc-item:last-child { border-bottom: none; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #232838; }
+    th { color: #94a3b8; font-weight: 600; }
+    .win-high { color: #22c55e; font-weight: 600; }
+    .win-mid { color: #eab308; font-weight: 600; }
+    .win-low { color: #ef4444; font-weight: 600; }
   </style>
 </head>
 <body>
-  <h1>LoL Multi-Account Role Tracker</h1>
+  <div class="container">
+    <h1>LoL Multi-Account Role Tracker</h1>
 
-  <div class="card">
-    <div class="row">
-      <input id="riotId" type="text" placeholder="Nick#TAG (np. Faker#KR1)" style="flex: 1; min-width: 200px;" />
-      <select id="region">
-        <option value="EUNE">EUNE</option>
-        <option value="EUW">EUW</option>
-        <option value="NA">NA</option>
-      </select>
-      <button onclick="addAccount()">Dodaj konto</button>
-    </div>
-    <div id="accountsList" style="margin-top: 12px;"></div>
-    <div class="row" style="margin-top: 12px; align-items: center;">
-      <select id="matchCount">
-        <option value="10">Ostatnie 10 gier / konto</option>
-        <option value="20" selected>Ostatnie 20 gier / konto</option>
-        <option value="30">Ostatnie 30 gier / konto</option>
-        <option value="40">Ostatnie 40 gier / konto</option>
-      </select>
-      <button onclick="loadAllStats()">Pobierz i połącz statystyki</button>
-      <span id="status"></span>
-    </div>
-  </div>
+    <div class="card">
+      <div class="row">
+        <input id="riotIdInput" placeholder="Nick#TAG (np. Faker#KR1)" />
+        <select id="regionSelect">
+          <option value="EUNE">EUNE</option>
+          <option value="EUW">EUW</option>
+          <option value="NA">NA</option>
+        </select>
+        <button id="addBtn">Dodaj konto</button>
+      </div>
 
-  <div class="card">
-    <h2 style="margin-top: 0; font-size: 1.15rem;">Łączne winratio (wszystkie konta)</h2>
-    <div id="summary" class="muted">Brak danych. Dodaj konta i kliknij „Pobierz i połącz statystyki”.</div>
-    <table id="rolesTable" style="display: none;">
-      <thead>
-        <tr>
-          <th>Rola</th>
-          <th>Gry</th>
-          <th>Wygrane</th>
-          <th>Przegrane</th>
-          <th>Winratio</th>
-        </tr>
-      </thead>
-      <tbody id="rolesBody"></tbody>
-    </table>
+      <div id="accountsList" style="margin-top: 14px;"></div>
+
+      <div class="row" style="margin-top: 14px;">
+        <select id="countSelect">
+          <option value="10">Ostatnie 10 gier / konto</option>
+          <option value="20">Ostatnie 20 gier / konto</option>
+          <option value="40" selected>Ostatnie 40 gier / konto</option>
+        </select>
+        <button id="fetchBtn">Pobierz i połącz statystyki</button>
+        <span id="statusText" class="muted"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Łączne statystyki (wszystkie konta)</h2>
+      <div id="summaryText" class="muted">Brak danych. Dodaj konta i kliknij „Pobierz i połącz statystyki”.</div>
+      <div id="rolesContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>Championy (łącznie z wszystkich kont)</h2>
+      <div id="champsContainer" class="muted">Brak danych.</div>
+    </div>
   </div>
 
   <script>
@@ -113,130 +78,198 @@
       UTILITY: 'Support'
     };
 
-    let accounts = JSON.parse(localStorage.getItem('lol_accounts') || '[]');
+    const storageKey = 'lol_tracker_accounts_v1';
+    let accounts = JSON.parse(localStorage.getItem(storageKey) || '[]');
 
-    function saveAccounts() {
-      localStorage.setItem('lol_accounts', JSON.stringify(accounts));
-      renderAccounts();
-    }
+    const saveAccounts = () => localStorage.setItem(storageKey, JSON.stringify(accounts));
 
-    function addAccount() {
-      const input = document.getElementById('riotId').value.trim();
-      const region = document.getElementById('region').value;
-      if (!input.includes('#')) {
-        alert('Podaj pełny Riot ID w formacie Nick#TAG');
-        return;
-      }
-      const [gameName, tagLine] = input.split('#');
-      if (!gameName || !tagLine) return;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-      accounts.push({ gameName: gameName.trim(), tagLine: tagLine.trim(), region });
-      document.getElementById('riotId').value = '';
-      saveAccounts();
-    }
+    const wrClass = (wr) => (wr >= 55 ? 'win-high' : wr >= 48 ? 'win-mid' : 'win-low');
 
-    function removeAccount(index) {
-      accounts.splice(index, 1);
-      saveAccounts();
-    }
+    const formatKda = (k, d, a, g) => {
+      if (!g) return '-';
+      const avgK = (k / g).toFixed(1);
+      const avgD = (d / g).toFixed(1);
+      const avgA = (a / g).toFixed(1);
+      const ratio = d === 0 ? 'Perfect' : ((k + a) / d).toFixed(2);
+      return `${avgK} / ${avgD} / ${avgA} (${ratio})`;
+    };
 
     function renderAccounts() {
-      const el = document.getElementById('accountsList');
+      const list = document.getElementById('accountsList');
       if (!accounts.length) {
-        el.innerHTML = '<div class="muted">Nie dodano jeszcze żadnych kont.</div>';
+        list.innerHTML = '<div class="muted">Brak zapisanych kont.</div>';
         return;
       }
-      el.innerHTML = accounts.map((acc, i) => `
-        <div class="account-item">
-          <span><strong>${acc.gameName}#${acc.tagLine}</strong> <span class="muted">(${acc.region})</span></span>
-          <button class="danger" onclick="removeAccount(${i})">Usuń</button>
-        </div>
-      `).join('');
+      list.innerHTML = accounts
+        .map(
+          (acc, i) => `
+          <div class="acc-item">
+            <span><strong>${acc.gameName}#${acc.tagLine}</strong> <span class="muted">(${acc.region})</span></span>
+            <button class="danger" onclick="removeAccount(${i})">Usuń</button>
+          </div>`
+        )
+        .join('');
     }
 
-    async function loadAllStats() {
-      if (!accounts.length) {
-        alert('Najpierw dodaj przynajmniej jedno konto.');
+    window.removeAccount = (index) => {
+      accounts.splice(index, 1);
+      saveAccounts();
+      renderAccounts();
+    };
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const raw = document.getElementById('riotIdInput').value.trim();
+      const region = document.getElementById('regionSelect').value;
+      const parts = raw.split('#');
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+        alert('Wpisz poprawny format: Nick#TAG');
         return;
       }
-      const status = document.getElementById('status');
-      const count = document.getElementById('matchCount').value;
-      status.textContent = 'Pobieranie danych...';
+      accounts.push({ gameName: parts[0].trim(), tagLine: parts[1].trim(), region });
+      saveAccounts();
+      document.getElementById('riotIdInput').value = '';
+      renderAccounts();
+    });
 
-      const combined = {
-        totalWins: 0,
-        totalGames: 0,
-        roles: {
-          TOP: { wins: 0, games: 0 },
-          JUNGLE: { wins: 0, games: 0 },
-          MIDDLE: { wins: 0, games: 0 },
-          BOTTOM: { wins: 0, games: 0 },
-          UTILITY: { wins: 0, games: 0 }
-        }
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+
+      const count = document.getElementById('countSelect').value;
+      const statusText = document.getElementById('statusText');
+      statusText.textContent = 'Pobieram dane...';
+
+      const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
+      const totalRoles = {
+        TOP: emptyBucket(),
+        JUNGLE: emptyBucket(),
+        MIDDLE: emptyBucket(),
+        BOTTOM: emptyBucket(),
+        UTILITY: emptyBucket()
       };
-
+      const totalChamps = {};
+      let totalWins = 0, totalGames = 0, totalK = 0, totalD = 0, totalA = 0;
       const errors = [];
 
-      for (const acc of accounts) {
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        statusText.textContent = `Pobieram: ${acc.gameName}#${acc.tagLine} (${idx + 1}/${accounts.length})...`;
         try {
-          const url = `/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${acc.region}&count=${count}`;
+          const url = `/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=${count}`;
           const res = await fetch(url);
           const data = await res.json();
           if (!res.ok) {
-            errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error}`);
+            errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error || res.status}`);
             continue;
           }
-          combined.totalWins += data.totalWins;
-          combined.totalGames += data.totalGames;
-          for (const key of Object.keys(combined.roles)) {
-            combined.roles[key].wins += data.roles[key]?.wins || 0;
-            combined.roles[key].games += data.roles[key]?.games || 0;
+
+          totalWins += data.totalWins || 0;
+          totalGames += data.totalGames || 0;
+          totalK += data.totalKills || 0;
+          totalD += data.totalDeaths || 0;
+          totalA += data.totalAssists || 0;
+
+          for (const [role, st] of Object.entries(data.roles || {})) {
+            if (!totalRoles[role]) continue;
+            totalRoles[role].games += st.games || 0;
+            totalRoles[role].wins += st.wins || 0;
+            totalRoles[role].kills += st.kills || 0;
+            totalRoles[role].deaths += st.deaths || 0;
+            totalRoles[role].assists += st.assists || 0;
+          }
+
+          for (const [champ, st] of Object.entries(data.champions || {})) {
+            if (!totalChamps[champ]) totalChamps[champ] = emptyBucket();
+            totalChamps[champ].games += st.games || 0;
+            totalChamps[champ].wins += st.wins || 0;
+            totalChamps[champ].kills += st.kills || 0;
+            totalChamps[champ].deaths += st.deaths || 0;
+            totalChamps[champ].assists += st.assists || 0;
           }
         } catch (e) {
           errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`);
         }
+
+        if (idx < accounts.length - 1) await sleep(1200);
       }
 
-      renderResults(combined);
-      status.textContent = errors.length
-        ? `Gotowe z błędami: ${errors.join(' | ')}`
-        : 'Gotowe.';
-    }
+      statusText.textContent = errors.length ? `Gotowe z błędami: ${errors.join(' | ')}` : 'Gotowe!';
 
-    function renderResults(data) {
-      const summary = document.getElementById('summary');
-      const table = document.getElementById('rolesTable');
-      const tbody = document.getElementById('rolesBody');
+      const summary = document.getElementById('summaryText');
+      const rolesContainer = document.getElementById('rolesContainer');
+      const champsContainer = document.getElementById('champsContainer');
 
-      if (!data.totalGames) {
+      if (totalGames === 0) {
         summary.textContent = 'Brak gier rankingowych (Solo/Duo) do wyświetlenia.';
-        table.style.display = 'none';
+        rolesContainer.innerHTML = '';
+        champsContainer.innerHTML = '<div class="muted">Brak danych.</div>';
         return;
       }
 
-      const globalWr = ((data.totalWins / data.totalGames) * 100).toFixed(1);
-      summary.innerHTML = `Łącznie gier: <strong>${data.totalGames}</strong> | Wygrane: <strong>${data.totalWins}</strong> | Przegrane: <strong>${data.totalGames - data.totalWins}</strong> | Globalne WR: <strong class="${globalWr >= 50 ? 'good' : 'bad'}">${globalWr}%</strong>`;
+      const globalWr = ((totalWins / totalGames) * 100).toFixed(1);
+      summary.innerHTML = `Łącznie gier: <strong>${totalGames}</strong> | Wygrane: <strong>${totalWins}</strong> | Przegrane: <strong>${totalGames - totalWins}</strong> | Globalne WR: <span class="${wrClass(globalWr)}">${globalWr}%</span> | Średnie KDA: <strong>${formatKda(totalK, totalD, totalA, totalGames)}</strong>`;
 
-      const rows = Object.entries(data.roles)
+      const sortedRoles = Object.entries(totalRoles)
         .filter(([, s]) => s.games > 0)
-        .sort((a, b) => b[1].games - a[1].games)
-        .map(([role, s]) => {
-          const wr = ((s.wins / s.games) * 100).toFixed(1);
-          const cls = wr >= 50 ? 'good' : 'bad';
-          return `
-            <tr>
-              <td>${ROLE_NAMES[role]}</td>
-              <td>${s.games}</td>
-              <td>${s.wins}</td>
-              <td>${s.games - s.wins}</td>
-              <td class="${cls}">${wr}%</td>
-            </tr>
-          `;
-        });
+        .sort((a, b) => b[1].games - a[1].games);
 
-      tbody.innerHTML = rows.join('');
-      table.style.display = 'table';
-    }
+      rolesContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Rola</th>
+              <th>Gry</th>
+              <th>W / L</th>
+              <th>Winratio</th>
+              <th>Średnie K / D / A (Ratio)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedRoles.map(([role, s]) => {
+              const wr = ((s.wins / s.games) * 100).toFixed(1);
+              return `
+                <tr>
+                  <td>${ROLE_NAMES[role] || role}</td>
+                  <td>${s.games}</td>
+                  <td>${s.wins} / ${s.games - s.wins}</td>
+                  <td class="${wrClass(wr)}">${wr}%</td>
+                  <td>${formatKda(s.kills, s.deaths, s.assists, s.games)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      const sortedChamps = Object.entries(totalChamps).sort((a, b) => b[1].games - a[1].games);
+
+      champsContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Champion</th>
+              <th>Gry</th>
+              <th>W / L</th>
+              <th>Winratio</th>
+              <th>Średnie K / D / A (Ratio)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedChamps.map(([champ, s]) => {
+              const wr = ((s.wins / s.games) * 100).toFixed(1);
+              return `
+                <tr>
+                  <td><strong>${champ}</strong></td>
+                  <td>${s.games}</td>
+                  <td>${s.wins} / ${s.games - s.wins}</td>
+                  <td class="${wrClass(wr)}">${wr}%</td>
+                  <td>${formatKda(s.kills, s.deaths, s.assists, s.games)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    });
 
     renderAccounts();
   </script>
