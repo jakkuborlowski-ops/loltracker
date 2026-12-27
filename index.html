@@ -499,4 +499,186 @@
               <div class="role-badge">
                 <span class="name">${label}</span>
                 <span style="color:var(--text-muted);">${s.games}g</span>
-                <span class="wr" style="color:${wr >= 55 ? 'var(--green-accent)' : wr
+                <span class="wr" style="color:${wr >= 55 ? 'var(--green-accent)' : wr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${wr}%</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      roleTables.innerHTML = ROLES_ORDER.map(({ key, label }) => {
+        const s = roleTotals[key];
+        const sortCfg = roleSortState[key];
+
+        const champsList = Object.entries(roleChamps[key]).sort((a, b) => {
+          const sa = a[1], sb = b[1];
+          let valA = sa.games, valB = sb.games;
+          if (sortCfg.key === 'wr') {
+            valA = sa.wins / sa.games;
+            valB = sb.wins / sb.games;
+          } else if (sortCfg.key === 'kda') {
+            valA = getKdaValue(sa);
+            valB = getKdaValue(sb);
+          }
+          if (valA === valB) return sb.games - sa.games;
+          return sortCfg.dir === 'desc' ? valB - valA : valA - valB;
+        });
+
+        if (!s.games) {
+          return `<div class="role-card role-${key}"><div class="role-header"><div class="role-title"><span>${label}</span></div></div><div class="empty-state">Brak gier</div></div>`;
+        }
+
+        const roleWr = ((s.wins / s.games) * 100).toFixed(1);
+        const roleKdaRatio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+
+        return `
+          <div class="role-card role-${key}">
+            <div class="role-header">
+              <div class="role-title"><span>${label}</span></div>
+              <div style="font-size:12px; font-weight:700; color:${roleWr >= 55 ? 'var(--green-accent)' : roleWr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${roleWr}% WR</div>
+            </div>
+            <div class="role-meta">${s.games}g | ${s.wins}W-${s.games - s.wins}L | ${roleKdaRatio} KDA</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Champ</th>
+                  <th class="sortable ${sortCfg.key === 'games' ? 'active-sort' : ''}" style="text-align:center;" onclick="sortRoleTable('${key}', 'games')">Gry${getSortArrow(key, 'games')}</th>
+                  <th>W/L</th>
+                  <th class="sortable ${sortCfg.key === 'wr' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'wr')">WR${getSortArrow(key, 'wr')}</th>
+                  <th class="sortable ${sortCfg.key === 'kda' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'kda')">KDA${getSortArrow(key, 'kda')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${champsList.map(([champ, cs]) => {
+                  const wr = ((cs.wins / cs.games) * 100).toFixed(1);
+                  return `
+                    <tr>
+                      <td class="champ-cell">
+                        <img class="champ-img" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/${champ}.png" onerror="this.src='https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Sion.png'" alt="${champ}">
+                        <span>${champ}</span>
+                      </td>
+                      <td style="text-align:center; font-weight:600;">${cs.games}</td>
+                      <td style="color:var(--text-muted);">${cs.wins}/${cs.games - cs.wins}</td>
+                      <td>
+                        <div class="wr-cell">
+                          <span style="color:${wr >= 55 ? 'var(--green-accent)' : wr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${wr}%</span>
+                          <div class="wr-bar"><div class="wr-bar-fill" style="width:${wr}%"></div></div>
+                        </div>
+                      </td>
+                      <td>${formatKdaHtml(cs.kills, cs.deaths, cs.assists, cs.games)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }).join('');
+    }
+
+    window.removeAccount = (index) => {
+      accounts.splice(index, 1);
+      saveAccounts();
+      renderAccounts();
+    };
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const raw = document.getElementById('riotIdInput').value.trim();
+      const region = document.getElementById('regionSelect').value;
+      const parts = raw.split('#');
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+        alert('Wpisz poprawny format: Nick#TAG');
+        return;
+      }
+      accounts.push({ gameName: parts[0].trim(), tagLine: parts[1].trim(), region });
+      saveAccounts();
+      document.getElementById('riotIdInput').value = '';
+      renderAccounts();
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      if (!confirm('Usunąć lokalną historię z tej przeglądarki?')) return;
+      savedMatches = {};
+      saveMatches();
+      renderStats();
+      document.getElementById('statusText').textContent = 'Lokalna historia wyczyszczona.';
+    });
+
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      const count = document.getElementById('countSelect').value;
+      const statusText = document.getElementById('statusText');
+      let addedCount = 0;
+      const errors = [];
+
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        statusText.textContent = `Pobieram: ${acc.gameName}#${acc.tagLine}...`;
+        try {
+          const res = await fetch(`/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=${count}`);
+          const data = await res.json();
+          if (!res.ok) { errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error || res.status}`); continue; }
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
+          }
+        } catch (e) { errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`); }
+        if (idx < accounts.length - 1) await sleep(1200);
+      }
+
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length ? `Dodano ${addedCount} meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
+    });
+
+    document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      const statusText = document.getElementById('statusText');
+      let addedCount = 0;
+      const errors = [];
+
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        const accId = `${acc.gameName}#${acc.tagLine}`;
+        const alreadySaved = Object.values(savedMatches).filter((m) => m.account === accId).length;
+        statusText.textContent = `Pobieram starsze: ${accId} (od #${alreadySaved + 1})...`;
+        try {
+          const res = await fetch(`/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=40&start=${alreadySaved}`);
+          const data = await res.json();
+          if (!res.ok) { errors.push(`${accId}: ${data.error || res.status}`); continue; }
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
+          }
+        } catch (e) { errors.push(`${accId}: błąd połączenia`); }
+        if (idx < accounts.length - 1) await sleep(1200);
+      }
+
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length ? `Dopisano ${addedCount} starszych meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
+    });
+
+    async function loadMatchesFromCloud() {
+      const statusText = document.getElementById('statusText');
+      try {
+        const res = await fetch('/api/matches');
+        if (!res.ok) return;
+        const data = await res.json();
+        let cloudAdded = 0;
+        for (const m of data.matches || []) {
+          if (!savedMatches[m.id]) {
+            savedMatches[m.id] = m;
+            cloudAdded += 1;
+          }
+        }
+        saveMatches();
+        renderStats();
+        if (cloudAdded > 0) {
+          statusText.textContent = `Wczytano ${cloudAdded} meczów z chmury.`;
+        }
+      } catch (e) {
+        // jeśli brak połączenia z bazą, zostanie localStorage
+      }
+    }
+
+    renderAccounts();
+    renderStats();
+    loadMatchesFromCloud();
+  </script>
+</body>
+</html>
