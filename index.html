@@ -18,248 +18,65 @@
       --op-win-badge: #2f436e;
       --op-loss-bg: #59343b;
       --op-loss-side: #e84057;
-      --op-loss-badge: #703c47;
       --op-red: #e84057;
       --op-green: #00d287;
       --op-yellow: #f5b942;
       --op-gold: #e19205;
       --text-1: #ffffff;
       --text-2: #9e9eb1;
-      --text-3: #7b7a8e;
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { margin: 0; background: var(--op-bg); color: var(--text-1); font-size: 12px; -webkit-font-smoothing: antialiased; }
 
-    /* TOP GLOBAL BAR (OP.GG Blue) */
-    .top-bar {
-      background: var(--op-blue);
-      height: 48px;
-      display: flex;
-      align-items: center;
-      padding: 0 20px;
-      gap: 20px;
-    }
+    .top-bar { background: var(--op-blue); height: 48px; display: flex; align-items: center; padding: 0 20px; gap: 20px; }
     .logo { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; color: #fff; text-transform: lowercase; }
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: #fff;
-      border-radius: 4px;
-      height: 32px;
-      flex: 1;
-      max-width: 520px;
-      overflow: hidden;
-    }
-    .search-box select {
-      height: 100%;
-      border: none;
-      background: #ecf2ff;
-      color: #2f436e;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 0 10px;
-      outline: none;
-      cursor: pointer;
-    }
-    .search-box input {
-      flex: 1;
-      height: 100%;
-      border: none;
-      padding: 0 12px;
-      font-size: 12px;
-      color: #1c1c1f;
-      outline: none;
-    }
-    .search-box button {
-      height: 100%;
-      border: none;
-      background: #1c1c1f;
-      color: #fff;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 0 14px;
-      cursor: pointer;
-    }
+    .search-box { display: flex; align-items: center; background: #fff; border-radius: 4px; height: 32px; flex: 1; max-width: 520px; overflow: hidden; }
+    .search-box select { height: 100%; border: none; background: #ecf2ff; color: #2f436e; font-weight: 800; font-size: 11px; padding: 0 10px; outline: none; cursor: pointer; }
+    .search-box input { flex: 1; height: 100%; border: none; padding: 0 12px; font-size: 12px; color: #1c1c1f; outline: none; }
+    .search-box button { height: 100%; border: none; background: #1c1c1f; color: #fff; font-weight: 800; font-size: 11px; padding: 0 14px; cursor: pointer; }
     .search-box button:hover { background: #282830; }
 
-    /* PROFILE HEADER (OP.GG 1:1) */
-    .profile-header {
-      background: var(--op-surface);
-      border-bottom: 1px solid var(--op-line);
-    }
+    .profile-header { background: var(--op-surface); border-bottom: 1px solid var(--op-line); }
     .inner { max-width: 1080px; margin: 0 auto; padding: 0 12px; }
-    .profile-top {
-      display: flex;
-      gap: 20px;
-      padding: 20px 0 16px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
-    .profile-icon-wrap {
-      position: relative;
-      width: 100px;
-      height: 100px;
-      flex-shrink: 0;
-    }
-    .profile-icon {
-      width: 100px;
-      height: 100px;
-      border-radius: 20px;
-      object-fit: cover;
-      background: var(--op-surface-2);
-      border: 2px solid var(--op-border);
-      display: block;
-    }
-    .profile-badge {
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #202d37;
-      border: 1px solid var(--op-blue);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 10px;
-      white-space: nowrap;
-    }
+    .profile-top { display: flex; gap: 20px; padding: 20px 0 16px; align-items: flex-start; flex-wrap: wrap; }
+    .profile-icon-wrap { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+    .profile-icon { width: 100px; height: 100px; border-radius: 20px; object-fit: cover; background: var(--op-surface-2); border: 2px solid var(--op-border); display: block; }
+    .profile-badge { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #202d37; border: 1px solid var(--op-blue); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
     .profile-info { flex: 1; min-width: 240px; }
     .profile-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .profile-title h1 { margin: 0; font-size: 24px; font-weight: 800; color: #fff; }
     .profile-title span { font-size: 20px; color: var(--text-2); font-weight: 400; }
 
     .accounts-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .acc-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--op-surface-2);
-      border: 1px solid var(--op-border);
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-size: 11px;
-      color: var(--text-1);
-    }
+    .acc-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--op-surface-2); border: 1px solid var(--op-border); border-radius: 4px; padding: 3px 8px; font-size: 11px; color: var(--text-1); }
     .acc-chip b { color: var(--text-2); font-size: 10px; }
-    .acc-chip button {
-      background: none;
-      border: none;
-      color: var(--op-red);
-      cursor: pointer;
-      font-weight: 800;
-      padding: 0 2px;
-      font-size: 13px;
-      line-height: 1;
-    }
+    .acc-chip button { background: none; border: none; color: var(--op-red); cursor: pointer; font-weight: 800; padding: 0 2px; font-size: 13px; line-height: 1; }
 
     .profile-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-update {
-      background: var(--op-blue);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      height: 40px;
-      padding: 0 18px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .btn-update { background: var(--op-blue); color: #fff; border: none; border-radius: 4px; height: 40px; padding: 0 18px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .btn-update:hover { background: var(--op-blue-dark); }
-    .btn-sub {
-      background: var(--op-surface-2);
-      color: var(--text-1);
-      border: 1px solid var(--op-border);
-      border-radius: 4px;
-      height: 40px;
-      padding: 0 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-sub { background: var(--op-surface-2); color: var(--text-1); border: 1px solid var(--op-border); border-radius: 4px; height: 40px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-sub:hover { background: #3b3b49; }
-    .btn-clear {
-      background: transparent;
-      color: var(--op-red);
-      border: 1px solid rgba(232,64,87,0.45);
-      border-radius: 4px;
-      height: 40px;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-clear { background: transparent; color: var(--op-red); border: 1px solid rgba(232,64,87,0.45); border-radius: 4px; height: 40px; padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-clear:hover { background: rgba(232,64,87,0.12); }
-    select.count-sel {
-      background: var(--op-surface-2);
-      color: #fff;
-      border: 1px solid var(--op-border);
-      border-radius: 4px;
-      height: 40px;
-      padding: 0 10px;
-      font-size: 12px;
-      outline: none;
-    }
+    select.count-sel { background: var(--op-surface-2); color: #fff; border: 1px solid var(--op-border); border-radius: 4px; height: 40px; padding: 0 10px; font-size: 12px; outline: none; }
     .status-msg { font-size: 12px; color: var(--op-green); font-weight: 600; margin-left: 4px; }
 
-    /* PROFILE TABS */
-    .profile-tabs {
-      display: flex;
-      gap: 4px;
-      border-top: 1px solid var(--op-line);
-      padding: 4px 0 0;
-    }
-    .ptab {
-      background: transparent;
-      border: none;
-      color: var(--text-2);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 10px 18px;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-    }
+    .profile-tabs { display: flex; gap: 4px; border-top: 1px solid var(--op-line); padding: 4px 0 0; }
+    .ptab { background: transparent; border: none; color: var(--text-2); font-size: 13px; font-weight: 700; padding: 10px 18px; cursor: pointer; border-bottom: 3px solid transparent; }
     .ptab:hover { color: #fff; }
     .ptab.active { color: #fff; background: var(--op-surface-2); border-bottom-color: var(--op-blue); border-radius: 4px 4px 0 0; }
 
-    /* MAIN 2-COLUMN OP.GG BODY */
     .content { padding: 8px 0 40px; }
-    .layout {
-      display: grid;
-      grid-template-columns: 332px 1fr;
-      gap: 8px;
-      align-items: start;
-    }
+    .layout { display: grid; grid-template-columns: 332px 1fr; gap: 8px; align-items: start; }
     @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
 
-    .box {
-      background: var(--op-surface);
-      border-radius: 4px;
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-    .box-head {
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
-      border-bottom: 1px solid var(--op-line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .box { background: var(--op-surface); border-radius: 4px; margin-bottom: 8px; overflow: hidden; }
+    .box-head { padding: 10px 12px; font-size: 13px; font-weight: 800; color: #fff; border-bottom: 1px solid var(--op-line); display: flex; justify-content: space-between; align-items: center; }
     .box-head small { color: var(--text-2); font-weight: 400; font-size: 11px; }
 
-    /* LEFT: ROLE MINI LIST */
-    .role-row {
-      display: grid;
-      grid-template-columns: 62px 1fr 48px 36px;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--op-line);
-    }
+    .role-row { display: grid; grid-template-columns: 62px 1fr 48px 36px; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--op-line); }
     .role-row:last-child { border-bottom: none; }
     .role-name { font-weight: 800; font-size: 11px; color: #fff; }
     .bar-bg { height: 6px; background: var(--op-surface-2); border-radius: 3px; overflow: hidden; }
@@ -267,15 +84,7 @@
     .role-wr { text-align: right; font-weight: 700; font-size: 11px; }
     .role-g { text-align: right; color: var(--text-2); font-size: 11px; }
 
-    /* LEFT: OP.GG CHAMPION STATS */
-    .champ-item {
-      display: grid;
-      grid-template-columns: 36px 1fr 84px 60px;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--op-line);
-    }
+    .champ-item { display: grid; grid-template-columns: 36px 1fr 84px 60px; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--op-line); }
     .champ-item:last-child { border-bottom: none; }
     .champ-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
     .c-name { font-weight: 700; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -285,36 +94,10 @@
     .c-wr { text-align: right; }
     .c-wr strong { display: block; font-size: 12px; }
 
-    /* RIGHT: SUMMARY CARD (OP.GG Donut + Preferred Role) */
-    .summary-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
+    .summary-box { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; gap: 20px; flex-wrap: wrap; }
     .donut-wrap { display: flex; align-items: center; gap: 18px; }
-    .donut {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .donut-in {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--op-surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--op-blue);
-    }
+    .donut { width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .donut-in { width: 64px; height: 64px; border-radius: 50%; background: var(--op-surface); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--op-blue); }
     .sum-kda .record { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
     .sum-kda .kda-nums { font-size: 12px; color: var(--text-2); margin-bottom: 2px; }
     .sum-kda .kda-nums b.d { color: var(--op-red); }
@@ -325,39 +108,20 @@
     .mini-champ .m-wr { font-size: 11px; font-weight: 700; }
     .mini-champ .m-kda { font-size: 11px; color: var(--text-2); }
 
-    /* MATCH FILTER BAR */
-    .filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      background: var(--op-surface);
-      border-radius: 4px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .fbtn {
-      background: transparent;
-      border: none;
-      color: var(--text-2);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
+    .filter-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--op-surface); border-radius: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+    .fbtn { background: transparent; border: none; color: var(--text-2); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
     .fbtn:hover { background: var(--op-surface-2); color: #fff; }
     .fbtn.active { background: var(--op-win-badge); color: var(--op-blue); }
 
-    /* MATCH CARD (1:1 OP.GG) */
+    /* MATCH CARD (1:1 OP.GG + BADGES) */
     .m-card {
       display: grid;
-      grid-template-columns: 6px 104px 54px 108px 1fr;
+      grid-template-columns: 6px 104px 54px 132px 1fr;
       background: var(--op-win-bg);
       border-radius: 4px;
       margin-bottom: 8px;
       overflow: hidden;
-      min-height: 96px;
+      min-height: 98px;
       align-items: center;
     }
     .m-card.loss { background: var(--op-loss-bg); }
@@ -373,27 +137,34 @@
     .m-champ-col { display: flex; justify-content: center; }
     .m-champ-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 
-    .m-kda-col { text-align: center; padding: 0 6px; }
+    .m-kda-col { text-align: center; padding: 6px 6px; }
     .m-kda-nums { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
     .m-kda-nums b.d { color: var(--op-red); }
     .m-kda-ratio { font-size: 11px; color: var(--text-2); font-weight: 700; margin-top: 2px; }
-    .m-acc { font-size: 10px; color: var(--text-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+    .m-extra { font-size: 10px; color: var(--text-2); margin-top: 3px; }
+    .m-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 5px; }
 
-    .m-teams {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 8px 12px 8px 6px;
+    /* OP.GG BADGE STYLES */
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      white-space: nowrap;
     }
+    .tag-multi { background: #e84057; }
+    .tag-mvp { background: #e19205; }
+    .tag-ace { background: #8c51c5; }
+    .tag-good { background: #2c6e49; }
+    .tag-blue { background: #3b6fd8; }
+    .tag-gray { background: #4b4b5c; }
+
+    .m-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px 8px 6px; }
     .team-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .p-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      color: var(--text-2);
-      min-width: 0;
-    }
+    .p-row { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-2); min-width: 0; }
     .p-row.me { color: #fff; font-weight: 800; }
     .p-row img { width: 16px; height: 16px; border-radius: 3px; object-fit: cover; flex-shrink: 0; }
     .p-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
@@ -404,17 +175,8 @@
       .m-teams { grid-column: 2 / -1; padding: 8px 10px; border-top: 1px solid rgba(255,255,255,0.08); }
     }
 
-    /* CHAMPIONS TAB TABLE */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th {
-      text-align: left;
-      padding: 9px 10px;
-      background: var(--op-surface-2);
-      color: var(--text-2);
-      font-weight: 700;
-      border-bottom: 1px solid var(--op-line);
-      user-select: none;
-    }
+    th { text-align: left; padding: 9px 10px; background: var(--op-surface-2); color: var(--text-2); font-weight: 700; border-bottom: 1px solid var(--op-line); user-select: none; }
     th.sortable { cursor: pointer; }
     th.sortable:hover { color: #fff; }
     td { padding: 8px 10px; border-bottom: 1px solid var(--op-line); vertical-align: middle; }
@@ -436,7 +198,6 @@
   </style>
 </head>
 <body>
-  <!-- TOP BLUE BAR -->
   <div class="top-bar">
     <div class="logo">loltracker</div>
     <div class="search-box">
@@ -450,7 +211,6 @@
     </div>
   </div>
 
-  <!-- PROFILE HEADER -->
   <div class="profile-header">
     <div class="inner">
       <div class="profile-top">
@@ -485,11 +245,9 @@
     </div>
   </div>
 
-  <!-- CONTENT -->
   <div class="content">
     <div class="inner" id="summaryView">
       <div class="layout">
-        <!-- LEFT SIDEBAR -->
         <aside>
           <div class="box">
             <div class="box-head">Role Stats <small>wszystkie gry</small></div>
@@ -502,7 +260,6 @@
           </div>
         </aside>
 
-        <!-- RIGHT MAIN -->
         <main>
           <div class="filter-bar" id="roleFilterBar">
             <button class="fbtn active" data-role="ALL">All</button>
@@ -522,7 +279,6 @@
       </div>
     </div>
 
-    <!-- CHAMPIONS TAB -->
     <div class="inner" id="championsView" style="display:none;">
       <div class="box">
         <div class="box-head">Statystyki wszystkich postaci <small id="champCountLbl"></small></div>
@@ -570,6 +326,15 @@
       if (r >= 3) return 'kda-blue';
       if (r >= 2) return 'kda-mid';
       return 'kda-low';
+    };
+
+    const tagClass = (t) => {
+      if (['Penta Kill', 'Quadra Kill', 'Triple Kill', 'Double Kill'].includes(t)) return 'tag-multi';
+      if (t === 'MVP') return 'tag-mvp';
+      if (t === 'ACE') return 'tag-ace';
+      if (['Good CS', 'Unkillable', 'Vision'].includes(t)) return 'tag-good';
+      if (['Top DMG', 'High KP', 'Late Bloomer', 'First Blood'].includes(t)) return 'tag-blue';
+      return 'tag-gray';
     };
 
     const formatDate = (ts) => {
@@ -674,14 +439,11 @@
       }
 
       const allAgg = aggregate(allMatches);
-
-      // Update profile icon to most played champion
       const sortedAllChamps = Object.entries(allAgg.champs).sort((a, b) => b[1].games - a[1].games);
       if (sortedAllChamps.length) {
         document.getElementById('profileIcon').src = champImg(sortedAllChamps[0][0]);
       }
 
-      // Left Roles
       leftRoles.innerHTML = ROLES_ORDER.map(({ key, label }) => {
         const s = allAgg.roles[key];
         const share = allAgg.total.games ? (s.games / allAgg.total.games) * 100 : 0;
@@ -695,7 +457,6 @@
           </div>`;
       }).join('');
 
-      // Left Top 8 Champs
       leftChamps.innerHTML = sortedAllChamps.slice(0, 8).map(([champ, s]) => {
         const wr = Math.round((s.wins / s.games) * 100);
         const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
@@ -717,7 +478,6 @@
           </div>`;
       }).join('');
 
-      // Filtered matches for Right column
       const filtered = roleFilter === 'ALL' ? allMatches : allMatches.filter((m) => m.role === roleFilter);
       const fAgg = aggregate(filtered);
 
@@ -768,6 +528,14 @@
           ? `<div class="m-teams">${renderTeamList(t100)}${renderTeamList(t200)}</div>`
           : `<div style="padding:8px 12px; color:var(--text-2); font-size:11px;">Kliknij <b>Update</b>, aby pobrać składy obu drużyn.</div>`;
 
+        const extraLine = (m.cs !== undefined && m.kp !== undefined)
+          ? `<div class="m-extra">CS ${m.cs} (${m.csPerMin}/m) · KP ${m.kp}%</div>`
+          : '';
+
+        const tagsHtml = Array.isArray(m.tags) && m.tags.length
+          ? `<div class="m-tags">${m.tags.slice(0, 4).map((t) => `<span class="tag ${tagClass(t)}">${t}</span>`).join('')}</div>`
+          : '';
+
         return `
           <div class="m-card ${m.win ? '' : 'loss'}">
             <div class="m-side"></div>
@@ -783,7 +551,8 @@
             <div class="m-kda-col">
               <div class="m-kda-nums">${m.kills} / <b class="d">${m.deaths}</b> / ${m.assists}</div>
               <div class="m-kda-ratio ${kdaClass(ratio)}">${ratio}:1 KDA</div>
-              <div class="m-acc" title="${m.account || ''}">${m.account || ''}</div>
+              ${extraLine}
+              ${tagsHtml}
             </div>
             ${teamsHtml}
           </div>`;
