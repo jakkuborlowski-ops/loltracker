@@ -597,4 +597,88 @@
       savedMatches = {};
       saveMatches();
       renderStats();
-      document.getElementById('statusText').textContent
+      document.getElementById('statusText').textContent = 'Lokalna historia wyczyszczona.';
+    });
+
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      const count = document.getElementById('countSelect').value;
+      const statusText = document.getElementById('statusText');
+      let addedCount = 0;
+      const errors = [];
+
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        statusText.textContent = `Pobieram: ${acc.gameName}#${acc.tagLine}...`;
+        try {
+          const res = await fetch(`/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=${count}`);
+          const data = await res.json();
+          if (!res.ok) { errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error || res.status}`); continue; }
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
+          }
+        } catch (e) { errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`); }
+        if (idx < accounts.length - 1) await sleep(1200);
+      }
+
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length ? `Dodano ${addedCount} meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
+    });
+
+    document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
+      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      const statusText = document.getElementById('statusText');
+      let addedCount = 0;
+      const errors = [];
+
+      for (let idx = 0; idx < accounts.length; idx++) {
+        const acc = accounts[idx];
+        const accId = `${acc.gameName}#${acc.tagLine}`;
+        const alreadySaved = Object.values(savedMatches).filter((m) => m.account === accId).length;
+        statusText.textContent = `Pobieram starsze: ${accId} (od #${alreadySaved + 1})...`;
+        try {
+          const res = await fetch(`/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=40&start=${alreadySaved}`);
+          const data = await res.json();
+          if (!res.ok) { errors.push(`${accId}: ${data.error || res.status}`); continue; }
+          for (const m of data.matches || []) {
+            if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
+          }
+        } catch (e) { errors.push(`${accId}: błąd połączenia`); }
+        if (idx < accounts.length - 1) await sleep(1200);
+      }
+
+      saveMatches();
+      renderStats();
+      statusText.textContent = errors.length ? `Dopisano ${addedCount} starszych meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
+    });
+
+    async function loadMatchesFromCloud() {
+      const statusText = document.getElementById('statusText');
+      try {
+        const res = await fetch('/api/matches');
+        if (!res.ok) return;
+        const data = await res.json();
+        let cloudAdded = 0;
+        for (const m of data.matches || []) {
+          if (!savedMatches[m.id]) {
+            savedMatches[m.id] = m;
+            cloudAdded += 1;
+          }
+        }
+        saveMatches();
+        renderStats();
+        if (cloudAdded > 0) {
+          statusText.textContent = `Wczytano ${cloudAdded} meczów z chmury.`;
+        }
+      } catch (e) {
+        // jeśli brak połączenia z bazą, zostanie localStorage
+      }
+    }
+
+    renderAccounts();
+    renderStats();
+    loadMatchesFromCloud();
+  </script>
+</body>
+</html>
