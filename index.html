@@ -6,288 +6,528 @@
   <title>loltracker</title>
   <style>
     :root {
-      --bg-main: #1c1c1f;
-      --bg-header: #282830;
-      --bg-card: #31313c;
-      --bg-card-inner: #25252e;
-      --bg-hover: #3b3b49;
-      --border: #3c3c4a;
-      --text-main: #f3f4f6;
-      --text-muted: #9e9eb1;
+      --op-bg: #1c1c1f;
+      --op-surface: #31313c;
+      --op-surface-2: #282830;
+      --op-border: #3c3c4a;
+      --op-line: #1c1c1f;
       --op-blue: #5383e8;
-      --op-blue-hover: #4171d6;
-      --win-bg: #28344e;
-      --win-accent: #5383e8;
-      --loss-bg: #59343b;
-      --loss-accent: #e84057;
-      --green: #00d287;
-      --yellow: #f5b942;
-      --gold: #f59e0b;
+      --op-blue-dark: #4171d6;
+      --op-win-bg: #28344e;
+      --op-win-side: #5383e8;
+      --op-win-badge: #2f436e;
+      --op-loss-bg: #59343b;
+      --op-loss-side: #e84057;
+      --op-loss-badge: #703c47;
+      --op-red: #e84057;
+      --op-green: #00d287;
+      --op-yellow: #f5b942;
+      --op-gold: #e19205;
+      --text-1: #ffffff;
+      --text-2: #9e9eb1;
+      --text-3: #7b7a8e;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; font-size: 14px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { margin: 0; background: var(--op-bg); color: var(--text-1); font-size: 12px; -webkit-font-smoothing: antialiased; }
 
-    .navbar {
+    /* TOP GLOBAL BAR (OP.GG Blue) */
+    .top-bar {
       background: var(--op-blue);
-      padding: 12px 24px;
+      height: 48px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      padding: 0 20px;
+      gap: 20px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: #fff; }
-
-    .search-bar {
+    .logo { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; color: #fff; text-transform: lowercase; }
+    .search-box {
       display: flex;
       align-items: center;
       background: #fff;
-      border-radius: 6px;
-      overflow: hidden;
+      border-radius: 4px;
+      height: 32px;
       flex: 1;
-      max-width: 560px;
-      min-width: 280px;
+      max-width: 520px;
+      overflow: hidden;
     }
-    .search-bar select {
+    .search-box select {
+      height: 100%;
       border: none;
       background: #ecf2ff;
       color: #2f436e;
       font-weight: 800;
-      padding: 10px 12px;
-      font-size: 13px;
+      font-size: 11px;
+      padding: 0 10px;
       outline: none;
       cursor: pointer;
     }
-    .search-bar input { flex: 1; border: none; padding: 10px 14px; font-size: 14px; color: #1c1c1f; outline: none; }
-    .search-bar button { border: none; background: #1c1c1f; color: #fff; font-weight: 700; padding: 10px 18px; font-size: 13px; cursor: pointer; }
-    .search-bar button:hover { background: #31313c; }
-
-    .sub-header { background: var(--bg-header); border-bottom: 1px solid var(--border); padding: 14px 24px; }
-    .container { max-width: 1560px; margin: 0 auto; }
-
-    .accounts-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .acc-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-    .acc-chip small { color: var(--text-muted); font-weight: 700; }
-    .acc-chip button { background: transparent; border: none; color: var(--loss-accent); font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 14px; }
-
-    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .btn { background: var(--op-blue); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn:hover { background: var(--op-blue-hover); }
-    .btn.secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
-    .btn.secondary:hover { background: var(--bg-hover); }
-    .btn.danger { background: transparent; color: var(--loss-accent); border: 1px solid rgba(232,64,87,0.4); }
-    .btn.danger:hover { background: rgba(232,64,87,0.15); }
-    select.dark-select { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 13px; outline: none; }
-    .status-text { font-size: 13px; color: var(--green); font-weight: 600; margin-left: 6px; }
-
-    .main-wrap { padding: 20px 24px; }
-    .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 1120px) { .main-grid { grid-template-columns: 1fr; } }
-
-    .card { background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px; overflow: hidden; }
-    .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #fff; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.14); }
-    .card-body { padding: 14px 16px; }
-
-    .kpi-grid { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
-    .wr-donut { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-    .wr-donut-inner { width: 78px; height: 78px; border-radius: 50%; background: var(--bg-card); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .wr-donut-inner strong { font-size: 18px; color: #fff; line-height: 1; }
-    .wr-donut-inner span { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-    .kpi-stats { display: flex; flex-direction: column; gap: 6px; }
-    .kpi-record { font-size: 13px; color: var(--text-muted); font-weight: 600; }
-    .kpi-kda-big { font-size: 22px; font-weight: 800; color: #fff; }
-    .kpi-kda-sub { font-size: 13px; color: var(--text-muted); }
-    .kpi-kda-sub b.d { color: var(--loss-accent); }
-
-    .role-bars { display: flex; flex-direction: column; gap: 10px; }
-    .role-bar-item { display: grid; grid-template-columns: 74px 1fr 54px 48px; align-items: center; gap: 10px; font-size: 13px; }
-    .role-bar-label { font-weight: 800; color: #fff; font-size: 12px; }
-    .role-bar-track { height: 10px; background: var(--bg-card-inner); border-radius: 5px; overflow: hidden; }
-    .role-bar-fill { height: 100%; background: var(--op-blue); border-radius: 5px; }
-    .role-bar-wr { font-weight: 800; text-align: right; }
-    .role-bar-games { color: var(--text-muted); text-align: right; font-size: 12px; }
-
-    .podium-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; background: var(--bg-card-inner); border: 1px solid var(--border); margin-bottom: 8px; }
-    .podium-item:last-child { margin-bottom: 0; }
-    .podium-item.gold { border-color: rgba(245,158,11,0.6); }
-    .podium-item.silver { border-color: rgba(203,213,225,0.45); }
-    .podium-item.bronze { border-color: rgba(217,119,6,0.5); }
-    .podium-img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
-    .podium-info { flex: 1; min-width: 0; }
-    .podium-name { font-weight: 800; font-size: 14px; color: #fff; }
-    .podium-sub { font-size: 12px; color: var(--text-muted); }
-    .podium-wr { font-size: 15px; font-weight: 800; color: var(--green); }
-
-    .champ-row-side { display: grid; grid-template-columns: 38px 1fr 78px 66px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .champ-row-side:last-child { border-bottom: none; }
-    .champ-row-side img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
-    .champ-name-col { display: flex; flex-direction: column; min-width: 0; }
-    .champ-name-col strong { font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .champ-name-col span { font-size: 11px; color: var(--text-muted); }
-    .champ-kda-col, .champ-wr-col { text-align: right; display: flex; flex-direction: column; }
-    .champ-kda-col strong { font-size: 12px; }
-    .champ-kda-col span, .champ-wr-col span { font-size: 11px; color: var(--text-muted); }
-    .champ-wr-col strong { font-size: 13px; }
-
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .tab-btn:hover { background: var(--bg-hover); color: #fff; }
-    .tab-btn.active { background: var(--op-blue); color: #fff; border-color: var(--op-blue); }
-
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border); text-transform: uppercase; background: var(--bg-card-inner); user-select: none; }
-    th.sortable { cursor: pointer; }
-    th.sortable:hover { color: #fff; }
-    th.active-sort { color: var(--op-blue); }
-    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: rgba(255,255,255,0.03); }
-
-    .td-champ { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; font-size: 14px; }
-    .td-champ img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
-
-    .wr-bar-wrap { display: flex; align-items: center; gap: 8px; }
-    .wr-bar { width: 70px; height: 8px; background: var(--loss-accent); border-radius: 4px; overflow: hidden; }
-    .wr-bar-fill { height: 100%; background: var(--op-blue); }
-
-    .match-list { display: flex; flex-direction: column; gap: 10px; }
-    .match-card {
-      display: grid;
-      grid-template-columns: 96px 52px 130px 115px 1fr;
-      gap: 12px;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 6px;
-      border-left: 5px solid var(--win-accent);
-      background: var(--win-bg);
+    .search-box input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #1c1c1f;
+      outline: none;
     }
-    .match-card.loss { border-left-color: var(--loss-accent); background: var(--loss-bg); }
-    @media (max-width: 980px) {
-      .match-card { grid-template-columns: 80px 48px 1fr; }
-      .match-teams { grid-column: 1 / -1; }
+    .search-box button {
+      height: 100%;
+      border: none;
+      background: #1c1c1f;
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 0 14px;
+      cursor: pointer;
     }
+    .search-box button:hover { background: #282830; }
 
-    .match-res { font-size: 12px; }
-    .match-res strong { display: block; font-size: 13px; color: var(--win-accent); }
-    .match-card.loss .match-res strong { color: var(--loss-accent); }
-    .match-res span { color: var(--text-muted); font-size: 11px; }
-    .match-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-    .match-champ strong { display: block; font-size: 14px; color: #fff; }
-    .match-champ span { font-size: 12px; color: var(--text-muted); }
-    .match-role-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,0.28); font-size: 10px; font-weight: 800; color: #fff; }
-
-    .match-kda { text-align: center; }
-    .match-kda strong { font-size: 15px; color: #fff; }
-    .match-kda strong b.d { color: var(--loss-accent); }
-    .match-kda span { display: block; font-size: 12px; font-weight: 700; }
-
-    .match-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .team-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .player-row {
+    /* PROFILE HEADER (OP.GG 1:1) */
+    .profile-header {
+      background: var(--op-surface);
+      border-bottom: 1px solid var(--op-line);
+    }
+    .inner { max-width: 1080px; margin: 0 auto; padding: 0 12px; }
+    .profile-top {
       display: flex;
+      gap: 20px;
+      padding: 20px 0 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .profile-icon-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      flex-shrink: 0;
+    }
+    .profile-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 20px;
+      object-fit: cover;
+      background: var(--op-surface-2);
+      border: 2px solid var(--op-border);
+      display: block;
+    }
+    .profile-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #202d37;
+      border: 1px solid var(--op-blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .profile-info { flex: 1; min-width: 240px; }
+    .profile-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .profile-title h1 { margin: 0; font-size: 24px; font-weight: 800; color: #fff; }
+    .profile-title span { font-size: 20px; color: var(--text-2); font-weight: 400; }
+
+    .accounts-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .acc-chip {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: var(--op-surface-2);
+      border: 1px solid var(--op-border);
+      border-radius: 4px;
+      padding: 3px 8px;
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--text-1);
+    }
+    .acc-chip b { color: var(--text-2); font-size: 10px; }
+    .acc-chip button {
+      background: none;
+      border: none;
+      color: var(--op-red);
+      cursor: pointer;
+      font-weight: 800;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .profile-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-update {
+      background: var(--op-blue);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      height: 40px;
+      padding: 0 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-update:hover { background: var(--op-blue-dark); }
+    .btn-sub {
+      background: var(--op-surface-2);
+      color: var(--text-1);
+      border: 1px solid var(--op-border);
+      border-radius: 4px;
+      height: 40px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sub:hover { background: #3b3b49; }
+    .btn-clear {
+      background: transparent;
+      color: var(--op-red);
+      border: 1px solid rgba(232,64,87,0.45);
+      border-radius: 4px;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: rgba(232,64,87,0.12); }
+    select.count-sel {
+      background: var(--op-surface-2);
+      color: #fff;
+      border: 1px solid var(--op-border);
+      border-radius: 4px;
+      height: 40px;
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .status-msg { font-size: 12px; color: var(--op-green); font-weight: 600; margin-left: 4px; }
+
+    /* PROFILE TABS */
+    .profile-tabs {
+      display: flex;
+      gap: 4px;
+      border-top: 1px solid var(--op-line);
+      padding: 4px 0 0;
+    }
+    .ptab {
+      background: transparent;
+      border: none;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .ptab:hover { color: #fff; }
+    .ptab.active { color: #fff; background: var(--op-surface-2); border-bottom-color: var(--op-blue); border-radius: 4px 4px 0 0; }
+
+    /* MAIN 2-COLUMN OP.GG BODY */
+    .content { padding: 8px 0 40px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 332px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .box {
+      background: var(--op-surface);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .box-head {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      border-bottom: 1px solid var(--op-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .box-head small { color: var(--text-2); font-weight: 400; font-size: 11px; }
+
+    /* LEFT: ROLE MINI LIST */
+    .role-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 48px 36px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--op-line);
+    }
+    .role-row:last-child { border-bottom: none; }
+    .role-name { font-weight: 800; font-size: 11px; color: #fff; }
+    .bar-bg { height: 6px; background: var(--op-surface-2); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--op-blue); }
+    .role-wr { text-align: right; font-weight: 700; font-size: 11px; }
+    .role-g { text-align: right; color: var(--text-2); font-size: 11px; }
+
+    /* LEFT: OP.GG CHAMPION STATS */
+    .champ-item {
+      display: grid;
+      grid-template-columns: 36px 1fr 84px 60px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--op-line);
+    }
+    .champ-item:last-child { border-bottom: none; }
+    .champ-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .c-name { font-weight: 700; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-sub { font-size: 11px; color: var(--text-2); }
+    .c-kda { text-align: center; }
+    .c-kda strong { display: block; font-size: 12px; }
+    .c-wr { text-align: right; }
+    .c-wr strong { display: block; font-size: 12px; }
+
+    /* RIGHT: SUMMARY CARD (OP.GG Donut + Preferred Role) */
+    .summary-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-in {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--op-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--op-blue);
+    }
+    .sum-kda .record { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+    .sum-kda .kda-nums { font-size: 12px; color: var(--text-2); margin-bottom: 2px; }
+    .sum-kda .kda-nums b.d { color: var(--op-red); }
+    .sum-kda .kda-big { font-size: 20px; font-weight: 800; color: #fff; }
+    .top3-mini { display: flex; gap: 14px; flex-wrap: wrap; }
+    .mini-champ { display: flex; align-items: center; gap: 8px; }
+    .mini-champ img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .mini-champ .m-wr { font-size: 11px; font-weight: 700; }
+    .mini-champ .m-kda { font-size: 11px; color: var(--text-2); }
+
+    /* MATCH FILTER BAR */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      background: var(--op-surface);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .fbtn {
+      background: transparent;
+      border: none;
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .fbtn:hover { background: var(--op-surface-2); color: #fff; }
+    .fbtn.active { background: var(--op-win-badge); color: var(--op-blue); }
+
+    /* MATCH CARD (1:1 OP.GG) */
+    .m-card {
+      display: grid;
+      grid-template-columns: 6px 104px 54px 108px 1fr;
+      background: var(--op-win-bg);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      min-height: 96px;
+      align-items: center;
+    }
+    .m-card.loss { background: var(--op-loss-bg); }
+    .m-side { width: 6px; height: 100%; background: var(--op-win-side); }
+    .m-card.loss .m-side { background: var(--op-loss-side); }
+
+    .m-meta { padding: 8px 10px; font-size: 11px; color: var(--text-2); }
+    .m-meta .m-role { font-weight: 800; color: var(--op-blue); margin-bottom: 2px; }
+    .m-card.loss .m-meta .m-role { color: var(--op-red); }
+    .m-meta .m-sep { width: 48px; height: 1px; background: rgba(255,255,255,0.12); margin: 5px 0; }
+    .m-meta .m-res { font-weight: 800; color: var(--text-1); }
+
+    .m-champ-col { display: flex; justify-content: center; }
+    .m-champ-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+
+    .m-kda-col { text-align: center; padding: 0 6px; }
+    .m-kda-nums { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+    .m-kda-nums b.d { color: var(--op-red); }
+    .m-kda-ratio { font-size: 11px; color: var(--text-2); font-weight: 700; margin-top: 2px; }
+    .m-acc { font-size: 10px; color: var(--text-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+
+    .m-teams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 12px 8px 6px;
+    }
+    .team-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .p-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-2);
       min-width: 0;
     }
-    .player-row.is-me { color: #fff; font-weight: 800; }
-    .player-row img { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
-    .player-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .player-kda { font-size: 10px; opacity: 0.85; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .p-row.me { color: #fff; font-weight: 800; }
+    .p-row img { width: 16px; height: 16px; border-radius: 3px; object-fit: cover; flex-shrink: 0; }
+    .p-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .p-kda { font-size: 10px; opacity: 0.8; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 720px) {
+      .m-card { grid-template-columns: 6px 86px 52px 1fr; }
+      .m-teams { grid-column: 2 / -1; padding: 8px 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    }
+
+    /* CHAMPIONS TAB TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      background: var(--op-surface-2);
+      color: var(--text-2);
+      font-weight: 700;
+      border-bottom: 1px solid var(--op-line);
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: #fff; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--op-line); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .t-champ { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #fff; }
+    .t-champ img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+
+    .wr-bar-inline { display: flex; align-items: center; gap: 6px; }
+    .wr-bg { width: 80px; height: 12px; background: var(--op-red); border-radius: 3px; overflow: hidden; }
+    .wr-fg { height: 100%; background: var(--op-blue); }
 
     .kda-low { color: #9e9eb1; }
-    .kda-med { color: #f3f4f6; }
+    .kda-mid { color: #ffffff; }
     .kda-blue { color: #5383e8; font-weight: 800; }
     .kda-green { color: #00d287; font-weight: 800; }
-    .kda-gold { color: #f59e0b; font-weight: 800; }
+    .kda-gold { color: #e19205; font-weight: 800; }
 
-    .empty-state { text-align: center; color: var(--text-muted); padding: 24px 10px; font-size: 14px; }
+    .empty { padding: 24px 12px; text-align: center; color: var(--text-2); }
   </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand">loltracker</div>
-    <div class="search-bar">
+  <!-- TOP BLUE BAR -->
+  <div class="top-bar">
+    <div class="logo">loltracker</div>
+    <div class="search-box">
       <select id="regionSelect">
         <option value="EUNE">EUNE</option>
         <option value="EUW">EUW</option>
         <option value="NA">NA</option>
       </select>
-      <input id="riotIdInput" placeholder="Wpisz Riot ID np. Nick#TAG" />
-      <button id="addBtn">Dodaj konto</button>
+      <input id="riotIdInput" placeholder="Game Name + #TAG (np. Nick#TAG)" />
+      <button id="addBtn">Dodaj</button>
     </div>
-  </nav>
+  </div>
 
-  <div class="sub-header">
-    <div class="container">
-      <div id="accountsList" class="accounts-strip"></div>
-      <div class="controls-row">
-        <select id="countSelect" class="dark-select">
-          <option value="10">Ostatnie 10 gier / konto</option>
-          <option value="20" selected>Ostatnie 20 gier / konto</option>
-          <option value="40">Ostatnie 40 gier / konto</option>
-        </select>
-        <button id="fetchBtn" class="btn">Aktualizuj mecze</button>
-        <button id="fetchOlderBtn" class="btn secondary">Pobierz starsze (+20)</button>
-        <button id="clearHistoryBtn" class="btn danger">Wyczyść historię lokalną</button>
-        <span id="statusText" class="status-text"></span>
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <div class="inner">
+      <div class="profile-top">
+        <div class="profile-icon-wrap">
+          <img id="profileIcon" class="profile-icon" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/profileicon/29.png" alt="icon">
+          <div class="profile-badge" id="profileGamesBadge">0G</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-title">
+            <h1 id="profileTitleMain">loltracker</h1>
+            <span id="profileTitleSub">multi-account</span>
+          </div>
+          <div id="accountsList" class="accounts-row"></div>
+          <div class="profile-actions">
+            <button id="fetchBtn" class="btn-update">Update</button>
+            <button id="fetchOlderBtn" class="btn-sub">Starsze (+20)</button>
+            <select id="countSelect" class="count-sel">
+              <option value="10">10 gier / konto</option>
+              <option value="20" selected>20 gier / konto</option>
+              <option value="40">40 gier / konto</option>
+            </select>
+            <button id="clearHistoryBtn" class="btn-clear">Wyczyść</button>
+            <span id="statusText" class="status-msg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-tabs" id="mainTabs">
+        <button class="ptab active" data-tab="SUMMARY">Summary</button>
+        <button class="ptab" data-tab="CHAMPIONS">Champions</button>
       </div>
     </div>
   </div>
 
-  <div class="main-wrap">
-    <div class="container main-grid">
-      <aside>
-        <div class="card">
-          <div class="card-header">Podsumowanie ogólne</div>
-          <div class="card-body" id="summaryCard">
-            <div class="empty-state">Brak danych. Dodaj konto i pobierz mecze.</div>
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="inner" id="summaryView">
+      <div class="layout">
+        <!-- LEFT SIDEBAR -->
+        <aside>
+          <div class="box">
+            <div class="box-head">Role Stats <small>wszystkie gry</small></div>
+            <div id="leftRoles"></div>
           </div>
-        </div>
 
-        <div class="card">
-          <div class="card-header">Rozkład ról</div>
-          <div class="card-body" id="rolesDistCard">
-            <div class="empty-state">Brak danych.</div>
+          <div class="box">
+            <div class="box-head">Champion Stats <small>najczęściej grane</small></div>
+            <div id="leftChamps"></div>
           </div>
-        </div>
+        </aside>
 
-        <div class="card">
-          <div class="card-header">🏆 Top Winratio (min. 3 gry)</div>
-          <div class="card-body" id="podiumCard">
-            <div class="empty-state">Brak danych.</div>
+        <!-- RIGHT MAIN -->
+        <main>
+          <div class="filter-bar" id="roleFilterBar">
+            <button class="fbtn active" data-role="ALL">All</button>
+            <button class="fbtn" data-role="TOP">TOP</button>
+            <button class="fbtn" data-role="JUNGLE">JUNGLE</button>
+            <button class="fbtn" data-role="MIDDLE">MID</button>
+            <button class="fbtn" data-role="BOTTOM">ADC</button>
+            <button class="fbtn" data-role="UTILITY">SUPPORT</button>
           </div>
-        </div>
 
-        <div class="card">
-          <div class="card-header">Najczęściej grane postacie</div>
-          <div class="card-body" id="mostPlayedCard">
-            <div class="empty-state">Brak danych.</div>
+          <div class="box" id="summaryStatsBox">
+            <div class="empty">Brak zapisanych meczów.</div>
           </div>
-        </div>
-      </aside>
 
-      <main>
-        <div class="tabs" id="roleTabs">
-          <button class="tab-btn active" data-tab="ALL">Wszystkie role</button>
-          <button class="tab-btn" data-tab="TOP">TOP</button>
-          <button class="tab-btn" data-tab="JUNGLE">JUNGLE</button>
-          <button class="tab-btn" data-tab="MIDDLE">MID</button>
-          <button class="tab-btn" data-tab="BOTTOM">ADC</button>
-          <button class="tab-btn" data-tab="UTILITY">SUPPORT</button>
-          <button class="tab-btn" data-tab="HISTORY">Historia gier</button>
-        </div>
+          <div id="matchHistoryList"></div>
+        </main>
+      </div>
+    </div>
 
-        <div class="card" id="mainPanelCard">
-          <div class="card-header" id="mainPanelTitle">Statystyki postaci</div>
-          <div id="mainPanelBody">
-            <div class="empty-state">Brak zapisanych meczów.</div>
-          </div>
-        </div>
-      </main>
+    <!-- CHAMPIONS TAB -->
+    <div class="inner" id="championsView" style="display:none;">
+      <div class="box">
+        <div class="box-head">Statystyki wszystkich postaci <small id="champCountLbl"></small></div>
+        <div id="championsTableWrap"></div>
+      </div>
     </div>
   </div>
 
@@ -307,260 +547,262 @@
     let ddragonVersion = '16.24.1';
     let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
     let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
-    let activeTab = 'ALL';
+    let mainTab = 'SUMMARY';
+    let roleFilter = 'ALL';
     let sortState = { key: 'games', dir: 'desc' };
 
     const saveAccounts = () => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
     const saveMatches = () => localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const getKdaNum = (s) => (s.deaths === 0 ? Infinity : (s.kills + s.assists) / s.deaths);
+    const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
 
-    const getChampImgUrl = (champ) => {
+    const champImg = (champ) => {
       const normalized = champ === 'FiddleSticks' ? 'Fiddlesticks' : champ;
       return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${normalized}.png`;
     };
 
-    const getKdaClass = (ratio) => {
+    const kdaClass = (ratio) => {
       if (ratio === 'Perfect') return 'kda-gold';
       const r = parseFloat(ratio);
       if (r >= 5) return 'kda-gold';
       if (r >= 4) return 'kda-green';
       if (r >= 3) return 'kda-blue';
-      if (r >= 2) return 'kda-med';
+      if (r >= 2) return 'kda-mid';
       return 'kda-low';
     };
 
-    const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
-
     const formatDate = (ts) => {
       if (!ts) return '';
-      const d = new Date(ts);
-      return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return new Date(ts).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     };
 
     function renderAccounts() {
       const list = document.getElementById('accountsList');
+      const titleMain = document.getElementById('profileTitleMain');
+      const titleSub = document.getElementById('profileTitleSub');
+
       if (!accounts.length) {
-        list.innerHTML = '<span style="font-size:13px; color:var(--text-muted);">Brak dodanych kont — wpisz Nick#TAG na górnym pasku.</span>';
+        titleMain.textContent = 'loltracker';
+        titleSub.textContent = 'multi-account';
+        list.innerHTML = '<span style="color:var(--text-2); font-size:11px;">Brak kont — wpisz Nick#TAG w niebieskim pasku na górze.</span>';
         return;
       }
+
+      if (accounts.length === 1) {
+        titleMain.textContent = accounts[0].gameName;
+        titleSub.textContent = `#${accounts[0].tagLine}`;
+      } else {
+        titleMain.textContent = accounts[0].gameName;
+        titleSub.textContent = `#${accounts[0].tagLine} (+${accounts.length - 1})`;
+      }
+
       list.innerHTML = accounts
         .map(
-          (acc, i) => `
+          (a, i) => `
           <div class="acc-chip">
-            <span>${acc.gameName}#${acc.tagLine}</span>
-            <small>${acc.region}</small>
-            <button title="Usuń" onclick="removeAccount(${i})">×</button>
+            <span>${a.gameName}#${a.tagLine}</span>
+            <b>${a.region}</b>
+            <button onclick="removeAccount(${i})" title="Usuń">×</button>
           </div>`
         )
         .join('');
     }
 
-    window.removeAccount = (index) => {
-      accounts.splice(index, 1);
+    window.removeAccount = (i) => {
+      accounts.splice(i, 1);
       saveAccounts();
       renderAccounts();
     };
 
     window.setSort = (key) => {
-      if (sortState.key === key) {
-        sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
-      } else {
-        sortState.key = key;
-        sortState.dir = 'desc';
-      }
-      renderAll();
+      if (sortState.key === key) sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
+      else { sortState.key = key; sortState.dir = 'desc'; }
+      renderChampionsTab();
     };
 
-    const sortArrow = (key) => (sortState.key === key ? (sortState.dir === 'desc' ? ' ▼' : ' ▲') : '');
+    const arrow = (k) => (sortState.key === k ? (sortState.dir === 'desc' ? ' ▼' : ' ▲') : '');
 
-    function renderTeamCol(players) {
+    function aggregate(matches) {
+      const total = emptyBucket();
+      const roles = {};
+      const champs = {};
+      for (const r of ROLES_ORDER) roles[r.key] = emptyBucket();
+
+      for (const m of matches) {
+        const w = m.win ? 1 : 0;
+        total.games += 1; total.wins += w; total.kills += m.kills; total.deaths += m.deaths; total.assists += m.assists;
+        if (!champs[m.champion]) champs[m.champion] = emptyBucket();
+        const c = champs[m.champion];
+        c.games += 1; c.wins += w; c.kills += m.kills; c.deaths += m.deaths; c.assists += m.assists;
+        if (roles[m.role]) {
+          const rt = roles[m.role];
+          rt.games += 1; rt.wins += w; rt.kills += m.kills; rt.deaths += m.deaths; rt.assists += m.assists;
+        }
+      }
+      return { total, roles, champs };
+    }
+
+    function renderTeamList(players) {
       return `
-        <div class="team-col">
+        <div class="team-list">
           ${players.map((pl) => `
-            <div class="player-row ${pl.isMe ? 'is-me' : ''}" title="${pl.name} (${pl.champion}) — ${pl.kills}/${pl.deaths}/${pl.assists}">
-              <img src="${getChampImgUrl(pl.champion)}" onerror="this.style.opacity='0.25'" alt="${pl.champion}">
-              <span class="player-name">${pl.name}</span>
-              <span class="player-kda">${pl.kills}/${pl.deaths}/${pl.assists}</span>
+            <div class="p-row ${pl.isMe ? 'me' : ''}" title="${pl.name} (${pl.champion}) ${pl.kills}/${pl.deaths}/${pl.assists}">
+              <img src="${champImg(pl.champion)}" onerror="this.style.opacity='0.2'" alt="${pl.champion}">
+              <span class="p-name">${pl.name}</span>
+              <span class="p-kda">${pl.kills}/${pl.deaths}/${pl.assists}</span>
             </div>
           `).join('')}
         </div>`;
     }
 
-    function renderAll() {
+    function renderSummaryTab() {
       const allMatches = Object.values(savedMatches);
-      const summaryCard = document.getElementById('summaryCard');
-      const rolesDistCard = document.getElementById('rolesDistCard');
-      const podiumCard = document.getElementById('podiumCard');
-      const mostPlayedCard = document.getElementById('mostPlayedCard');
-      const mainPanelTitle = document.getElementById('mainPanelTitle');
-      const mainPanelBody = document.getElementById('mainPanelBody');
+      document.getElementById('profileGamesBadge').textContent = `${allMatches.length}G`;
+
+      const leftRoles = document.getElementById('leftRoles');
+      const leftChamps = document.getElementById('leftChamps');
+      const summaryStatsBox = document.getElementById('summaryStatsBox');
+      const matchHistoryList = document.getElementById('matchHistoryList');
 
       if (!allMatches.length) {
-        summaryCard.innerHTML = '<div class="empty-state">Brak danych. Dodaj konto i pobierz mecze.</div>';
-        rolesDistCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
-        podiumCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
-        mostPlayedCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
-        mainPanelBody.innerHTML = '<div class="empty-state">Brak zapisanych meczów.</div>';
+        leftRoles.innerHTML = '<div class="empty">Brak danych.</div>';
+        leftChamps.innerHTML = '<div class="empty">Brak danych.</div>';
+        summaryStatsBox.innerHTML = '<div class="empty">Brak zapisanych meczów. Kliknij <b>Update</b>.</div>';
+        matchHistoryList.innerHTML = '';
         return;
       }
 
-      const global = emptyBucket();
-      const roleTotals = {};
-      const globalChamps = {};
-      const roleChamps = {};
+      const allAgg = aggregate(allMatches);
 
-      for (const r of ROLES_ORDER) {
-        roleTotals[r.key] = emptyBucket();
-        roleChamps[r.key] = {};
+      // Update profile icon to most played champion
+      const sortedAllChamps = Object.entries(allAgg.champs).sort((a, b) => b[1].games - a[1].games);
+      if (sortedAllChamps.length) {
+        document.getElementById('profileIcon').src = champImg(sortedAllChamps[0][0]);
       }
 
-      for (const m of allMatches) {
-        const w = m.win ? 1 : 0;
-        global.games += 1; global.wins += w; global.kills += m.kills; global.deaths += m.deaths; global.assists += m.assists;
+      // Left Roles
+      leftRoles.innerHTML = ROLES_ORDER.map(({ key, label }) => {
+        const s = allAgg.roles[key];
+        const share = allAgg.total.games ? (s.games / allAgg.total.games) * 100 : 0;
+        const wr = s.games ? Math.round((s.wins / s.games) * 100) : 0;
+        return `
+          <div class="role-row">
+            <span class="role-name">${label}</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${share}%"></div></div>
+            <span class="role-wr" style="color:${!s.games ? 'var(--text-2)' : wr >= 55 ? 'var(--op-green)' : wr >= 48 ? 'var(--op-yellow)' : 'var(--op-red)'}">${s.games ? wr + '%' : '-'}</span>
+            <span class="role-g">${s.games}g</span>
+          </div>`;
+      }).join('');
 
-        if (!globalChamps[m.champion]) globalChamps[m.champion] = emptyBucket();
-        const gc = globalChamps[m.champion];
-        gc.games += 1; gc.wins += w; gc.kills += m.kills; gc.deaths += m.deaths; gc.assists += m.assists;
-
-        if (roleTotals[m.role]) {
-          const rt = roleTotals[m.role];
-          rt.games += 1; rt.wins += w; rt.kills += m.kills; rt.deaths += m.deaths; rt.assists += m.assists;
-
-          if (!roleChamps[m.role][m.champion]) roleChamps[m.role][m.champion] = emptyBucket();
-          const rc = roleChamps[m.role][m.champion];
-          rc.games += 1; rc.wins += w; rc.kills += m.kills; rc.deaths += m.deaths; rc.assists += m.assists;
-        }
-      }
-
-      const wrPct = ((global.wins / global.games) * 100).toFixed(1);
-      const kdaRatio = global.deaths === 0 ? 'Perfect' : ((global.kills + global.assists) / global.deaths).toFixed(2);
-      summaryCard.innerHTML = `
-        <div class="kpi-grid">
-          <div class="wr-donut" style="background: conic-gradient(var(--op-blue) 0% ${wrPct}%, var(--loss-accent) ${wrPct}% 100%);">
-            <div class="wr-donut-inner">
-              <strong>${wrPct}%</strong>
-              <span>${global.games} gier</span>
+      // Left Top 8 Champs
+      leftChamps.innerHTML = sortedAllChamps.slice(0, 8).map(([champ, s]) => {
+        const wr = Math.round((s.wins / s.games) * 100);
+        const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+        return `
+          <div class="champ-item">
+            <img src="${champImg(champ)}" onerror="this.style.opacity='0.2'" alt="${champ}">
+            <div style="min-width:0;">
+              <div class="c-name">${champ}</div>
+              <div class="c-sub">${s.wins}W ${s.games - s.wins}L</div>
             </div>
-          </div>
-          <div class="kpi-stats">
-            <div class="kpi-record">${global.games}G &nbsp;${global.wins}W &nbsp;${global.games - global.wins}L</div>
-            <div class="kpi-kda-big ${getKdaClass(kdaRatio)}">${kdaRatio === 'Perfect' ? 'Perfect' : kdaRatio + ':1'} KDA</div>
-            <div class="kpi-kda-sub">${(global.kills/global.games).toFixed(1)} / <b class="d">${(global.deaths/global.games).toFixed(1)}</b> / ${(global.assists/global.games).toFixed(1)}</div>
-          </div>
-        </div>`;
-
-      rolesDistCard.innerHTML = `
-        <div class="role-bars">
-          ${ROLES_ORDER.map(({ key, label }) => {
-            const s = roleTotals[key];
-            const share = global.games ? ((s.games / global.games) * 100).toFixed(0) : 0;
-            const rwr = s.games ? ((s.wins / s.games) * 100).toFixed(0) : 0;
-            return `
-              <div class="role-bar-item">
-                <span class="role-bar-label">${label}</span>
-                <div class="role-bar-track"><div class="role-bar-fill" style="width:${share}%"></div></div>
-                <span class="role-bar-wr" style="color:${!s.games ? 'var(--text-muted)' : rwr >= 55 ? 'var(--green)' : rwr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${s.games ? rwr + '%' : '-'}</span>
-                <span class="role-bar-games">${s.games}g</span>
-              </div>`;
-          }).join('')}
-        </div>`;
-
-      const champEntries = Object.entries(globalChamps);
-      let eligible = champEntries.filter(([, s]) => s.games >= 3);
-      if (eligible.length < 3) eligible = champEntries;
-      const top3 = eligible
-        .sort((a, b) => {
-          const wrA = a[1].wins / a[1].games;
-          const wrB = b[1].wins / b[1].games;
-          return wrB !== wrA ? wrB - wrA : b[1].games - a[1].games;
-        })
-        .slice(0, 3);
-      const medals = [
-        { cls: 'gold', icon: '🥇' },
-        { cls: 'silver', icon: '🥈' },
-        { cls: 'bronze', icon: '🥉' }
-      ];
-      podiumCard.innerHTML = top3
-        .map(([champ, s], i) => {
-          const wr = ((s.wins / s.games) * 100).toFixed(1);
-          return `
-            <div class="podium-item ${medals[i].cls}">
-              <img class="podium-img" src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
-              <div class="podium-info">
-                <div class="podium-name">${medals[i].icon} ${champ}</div>
-                <div class="podium-sub">${s.wins}W / ${s.games - s.wins}L (${s.games}g)</div>
-              </div>
-              <div class="podium-wr">${wr}%</div>
-            </div>`;
-        })
-        .join('');
-
-      const top6Played = [...champEntries].sort((a, b) => b[1].games - a[1].games).slice(0, 6);
-      mostPlayedCard.innerHTML = top6Played
-        .map(([champ, s]) => {
-          const wr = ((s.wins / s.games) * 100).toFixed(0);
-          const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
-          return `
-            <div class="champ-row-side">
-              <img src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
-              <div class="champ-name-col">
-                <strong>${champ}</strong>
-                <span>${s.wins}W ${s.games - s.wins}L</span>
-              </div>
-              <div class="champ-kda-col">
-                <strong class="${getKdaClass(ratio)}">${ratio}:1 KDA</strong>
-                <span>${(s.kills/s.games).toFixed(1)}/${(s.deaths/s.games).toFixed(1)}/${(s.assists/s.games).toFixed(1)}</span>
-              </div>
-              <div class="champ-wr-col">
-                <strong style="color:${wr >= 55 ? 'var(--green)' : wr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${wr}%</strong>
-                <span>${s.games} gier</span>
-              </div>
-            </div>`;
-        })
-        .join('');
-
-      if (activeTab === 'HISTORY') {
-        mainPanelTitle.textContent = `Historia gier (${allMatches.length})`;
-        const sortedMatches = [...allMatches].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 80);
-        mainPanelBody.innerHTML = `
-          <div class="card-body">
-            <div class="match-list">
-              ${sortedMatches.map((m) => {
-                const ratio = m.deaths === 0 ? 'Perfect' : ((m.kills + m.assists) / m.deaths).toFixed(2);
-                const team100 = (m.participants || []).filter((p) => p.teamId === 100);
-                const team200 = (m.participants || []).filter((p) => p.teamId === 200);
-                const teamsHtml = team100.length || team200.length
-                  ? `<div class="match-teams">${renderTeamCol(team100)}${renderTeamCol(team200)}</div>`
-                  : `<div style="font-size:12px; color:var(--text-muted);">Stary zapis — wyczyść historię i pobierz mecze ponownie, aby zobaczyć składy drużyn.</div>`;
-
-                return `
-                  <div class="match-card ${m.win ? '' : 'loss'}">
-                    <div class="match-res">
-                      <strong>${m.win ? 'ZWYCIĘSTWO' : 'PORAŻKA'}</strong>
-                      <span>${formatDate(m.timestamp)}</span>
-                    </div>
-                    <img class="match-img" src="${getChampImgUrl(m.champion)}" onerror="this.style.opacity='0.25'" alt="${m.champion}">
-                    <div class="match-champ">
-                      <strong>${m.champion}</strong>
-                      <span>${m.account || ''}</span>
-                      <div><span class="match-role-tag">${ROLE_LABELS[m.role] || m.role || '-'}</span></div>
-                    </div>
-                    <div class="match-kda">
-                      <strong>${m.kills} / <b class="d">${m.deaths}</b> / ${m.assists}</strong>
-                      <span class="${getKdaClass(ratio)}">${ratio} KDA</span>
-                    </div>
-                    ${teamsHtml}
-                  </div>`;
-              }).join('')}
+            <div class="c-kda">
+              <strong class="${kdaClass(ratio)}">${ratio}:1 KDA</strong>
+              <span class="c-sub">${(s.kills/s.games).toFixed(1)}/${(s.deaths/s.games).toFixed(1)}/${(s.assists/s.games).toFixed(1)}</span>
+            </div>
+            <div class="c-wr">
+              <strong style="color:${wr >= 55 ? 'var(--op-red)' : 'var(--text-1)'}">${wr}%</strong>
+              <span class="c-sub">${s.games} games</span>
             </div>
           </div>`;
+      }).join('');
+
+      // Filtered matches for Right column
+      const filtered = roleFilter === 'ALL' ? allMatches : allMatches.filter((m) => m.role === roleFilter);
+      const fAgg = aggregate(filtered);
+
+      if (!filtered.length) {
+        summaryStatsBox.innerHTML = `<div class="empty">Brak gier na roli ${ROLE_LABELS[roleFilter] || roleFilter}.</div>`;
+        matchHistoryList.innerHTML = '';
         return;
       }
 
-      const sourceMap = activeTab === 'ALL' ? globalChamps : roleChamps[activeTab] || {};
-      const titleLabel = activeTab === 'ALL' ? 'Wszystkie role — statystyki postaci' : `Rola: ${ROLE_LABELS[activeTab]}`;
-      const rows = Object.entries(sourceMap).sort((a, b) => {
+      const wrPct = Math.round((fAgg.total.wins / fAgg.total.games) * 100);
+      const fKda = fAgg.total.deaths === 0 ? 'Perfect' : ((fAgg.total.kills + fAgg.total.assists) / fAgg.total.deaths).toFixed(2);
+      const top3Mini = Object.entries(fAgg.champs).sort((a, b) => b[1].games - a[1].games).slice(0, 3);
+
+      summaryStatsBox.innerHTML = `
+        <div class="summary-box">
+          <div class="donut-wrap">
+            <div class="donut" style="background:conic-gradient(var(--op-blue) 0% ${wrPct}%, var(--op-red) ${wrPct}% 100%);">
+              <div class="donut-in">${wrPct}%</div>
+            </div>
+            <div class="sum-kda">
+              <div class="record">${fAgg.total.games}G ${fAgg.total.wins}W ${fAgg.total.games - fAgg.total.wins}L</div>
+              <div class="kda-nums">${(fAgg.total.kills/fAgg.total.games).toFixed(1)} / <b class="d">${(fAgg.total.deaths/fAgg.total.games).toFixed(1)}</b> / ${(fAgg.total.assists/fAgg.total.games).toFixed(1)}</div>
+              <div class="kda-big ${kdaClass(fKda)}">${fKda === 'Perfect' ? 'Perfect' : fKda + ':1'}</div>
+            </div>
+          </div>
+          <div class="top3-mini">
+            ${top3Mini.map(([champ, s]) => {
+              const wr = Math.round((s.wins / s.games) * 100);
+              const r = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+              return `
+                <div class="mini-champ">
+                  <img src="${champImg(champ)}" onerror="this.style.opacity='0.2'" alt="${champ}">
+                  <div>
+                    <div class="m-wr" style="color:${wr >= 55 ? 'var(--op-red)' : 'var(--text-1)'}">${wr}% <span style="color:var(--text-2); font-weight:400;">(${s.wins}W ${s.games - s.wins}L)</span></div>
+                    <div class="m-kda ${kdaClass(r)}">${r} KDA</div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+
+      const sortedMatches = [...filtered].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 60);
+      matchHistoryList.innerHTML = sortedMatches.map((m) => {
+        const ratio = m.deaths === 0 ? 'Perfect' : ((m.kills + m.assists) / m.deaths).toFixed(2);
+        const t100 = (m.participants || []).filter((p) => p.teamId === 100);
+        const t200 = (m.participants || []).filter((p) => p.teamId === 200);
+        const teamsHtml = t100.length || t200.length
+          ? `<div class="m-teams">${renderTeamList(t100)}${renderTeamList(t200)}</div>`
+          : `<div style="padding:8px 12px; color:var(--text-2); font-size:11px;">Kliknij <b>Update</b>, aby pobrać składy obu drużyn.</div>`;
+
+        return `
+          <div class="m-card ${m.win ? '' : 'loss'}">
+            <div class="m-side"></div>
+            <div class="m-meta">
+              <div class="m-role">${ROLE_LABELS[m.role] || m.role || '-'}</div>
+              <div>${formatDate(m.timestamp)}</div>
+              <div class="m-sep"></div>
+              <div class="m-res">${m.win ? 'Victory' : 'Defeat'}</div>
+            </div>
+            <div class="m-champ-col">
+              <img class="m-champ-img" src="${champImg(m.champion)}" onerror="this.style.opacity='0.2'" alt="${m.champion}">
+            </div>
+            <div class="m-kda-col">
+              <div class="m-kda-nums">${m.kills} / <b class="d">${m.deaths}</b> / ${m.assists}</div>
+              <div class="m-kda-ratio ${kdaClass(ratio)}">${ratio}:1 KDA</div>
+              <div class="m-acc" title="${m.account || ''}">${m.account || ''}</div>
+            </div>
+            ${teamsHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function renderChampionsTab() {
+      const allMatches = Object.values(savedMatches);
+      const wrap = document.getElementById('championsTableWrap');
+      const lbl = document.getElementById('champCountLbl');
+
+      if (!allMatches.length) {
+        lbl.textContent = '';
+        wrap.innerHTML = '<div class="empty">Brak zapisanych meczów.</div>';
+        return;
+      }
+
+      const { champs } = aggregate(allMatches);
+      const rows = Object.entries(champs).sort((a, b) => {
         const sa = a[1], sb = b[1];
         let vA = sa.games, vB = sb.games;
         if (sortState.key === 'wr') { vA = sa.wins / sa.games; vB = sb.wins / sb.games; }
@@ -569,57 +811,68 @@
         return sortState.dir === 'desc' ? vB - vA : vA - vB;
       });
 
-      mainPanelTitle.textContent = `${titleLabel} (${rows.length} postaci)`;
-
-      if (!rows.length) {
-        mainPanelBody.innerHTML = '<div class="empty-state">Brak gier na tej roli.</div>';
-        return;
-      }
-
-      mainPanelBody.innerHTML = `
+      lbl.textContent = `${rows.length} postaci`;
+      wrap.innerHTML = `
         <table>
           <thead>
             <tr>
+              <th>#</th>
               <th>Champion</th>
-              <th class="sortable ${sortState.key === 'games' ? 'active-sort' : ''}" onclick="setSort('games')">Gry${sortArrow('games')}</th>
-              <th class="sortable ${sortState.key === 'wr' ? 'active-sort' : ''}" onclick="setSort('wr')">Winratio${sortArrow('wr')}</th>
-              <th class="sortable ${sortState.key === 'kda' ? 'active-sort' : ''}" onclick="setSort('kda')">KDA${sortArrow('kda')}</th>
-              <th>Średnie staty</th>
+              <th class="sortable" onclick="setSort('games')">Played${arrow('games')}</th>
+              <th class="sortable" onclick="setSort('wr')">Win Rate${arrow('wr')}</th>
+              <th class="sortable" onclick="setSort('kda')">KDA${arrow('kda')}</th>
+              <th>Avg K / D / A</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map(([champ, s]) => {
-              const wr = ((s.wins / s.games) * 100).toFixed(1);
-              const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+            ${rows.map(([champ, s], i) => {
+              const wr = Math.round((s.wins / s.games) * 100);
+              const r = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
               return `
                 <tr>
+                  <td style="color:var(--text-2);">${i + 1}</td>
                   <td>
-                    <div class="td-champ">
-                      <img src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
+                    <div class="t-champ">
+                      <img src="${champImg(champ)}" onerror="this.style.opacity='0.2'" alt="${champ}">
                       <span>${champ}</span>
                     </div>
                   </td>
-                  <td><strong>${s.games}</strong> <span style="color:var(--text-muted); font-size:12px;">(${s.wins}W/${s.games - s.wins}L)</span></td>
+                  <td><b>${s.games}</b> <span style="color:var(--text-2);">(${s.wins}W ${s.games - s.wins}L)</span></td>
                   <td>
-                    <div class="wr-bar-wrap">
-                      <div class="wr-bar"><div class="wr-bar-fill" style="width:${wr}%"></div></div>
-                      <strong style="color:${wr >= 55 ? 'var(--green)' : wr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${wr}%</strong>
+                    <div class="wr-bar-inline">
+                      <div class="wr-bg"><div class="wr-fg" style="width:${wr}%"></div></div>
+                      <b>${wr}%</b>
                     </div>
                   </td>
-                  <td class="${getKdaClass(ratio)}">${ratio}</td>
-                  <td style="color:var(--text-muted);">${(s.kills/s.games).toFixed(1)} / <b style="color:var(--loss-accent);">${(s.deaths/s.games).toFixed(1)}</b> / ${(s.assists/s.games).toFixed(1)}</td>
+                  <td class="${kdaClass(r)}">${r}:1</td>
+                  <td style="color:var(--text-2);">${(s.kills/s.games).toFixed(1)} / <b style="color:var(--op-red);">${(s.deaths/s.games).toFixed(1)}</b> / ${(s.assists/s.games).toFixed(1)}</td>
                 </tr>`;
             }).join('')}
           </tbody>
         </table>`;
     }
 
-    document.querySelectorAll('#roleTabs .tab-btn').forEach((btn) => {
+    function renderAll() {
+      renderSummaryTab();
+      renderChampionsTab();
+    }
+
+    document.querySelectorAll('#mainTabs .ptab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#roleTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#mainTabs .ptab').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        activeTab = btn.dataset.tab;
-        renderAll();
+        mainTab = btn.dataset.tab;
+        document.getElementById('summaryView').style.display = mainTab === 'SUMMARY' ? 'block' : 'none';
+        document.getElementById('championsView').style.display = mainTab === 'CHAMPIONS' ? 'block' : 'none';
+      });
+    });
+
+    document.querySelectorAll('#roleFilterBar .fbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#roleFilterBar .fbtn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        roleFilter = btn.dataset.role;
+        renderSummaryTab();
       });
     });
 
@@ -646,18 +899,18 @@
       savedMatches = {};
       saveMatches();
       renderAll();
-      document.getElementById('statusText').textContent = 'Historia wyczyszczona.';
+      document.getElementById('statusText').textContent = 'Wyczyszczono.';
     });
 
     document.getElementById('fetchBtn').addEventListener('click', async () => {
       if (!accounts.length) return alert('Najpierw dodaj konto.');
       const count = document.getElementById('countSelect').value;
       const statusText = document.getElementById('statusText');
-      let addedCount = 0;
+      let updated = 0;
       const errors = [];
 
-      for (let idx = 0; idx < accounts.length; idx++) {
-        const acc = accounts[idx];
+      for (let i = 0; i < accounts.length; i++) {
+        const acc = accounts[i];
         statusText.textContent = `Pobieram: ${acc.gameName}#${acc.tagLine}...`;
         try {
           const res = await fetch(`/api/stats?gameName=${encodeURIComponent(acc.gameName)}&tagLine=${encodeURIComponent(acc.tagLine)}&region=${encodeURIComponent(acc.region)}&count=${count}`);
@@ -665,25 +918,25 @@
           if (!res.ok) { errors.push(`${acc.gameName}#${acc.tagLine}: ${data.error || res.status}`); continue; }
           for (const m of data.matches || []) {
             savedMatches[m.id] = m;
-            addedCount += 1;
+            updated += 1;
           }
         } catch (e) { errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`); }
-        if (idx < accounts.length - 1) await sleep(2000);
+        if (i < accounts.length - 1) await sleep(2000);
       }
 
       saveMatches();
       renderAll();
-      statusText.textContent = errors.length ? `Zaktualizowano ${addedCount}. Błędy: ${errors.join(' | ')}` : `Gotowe! Pobrano/zaktualizowano ${addedCount} meczów.`;
+      statusText.textContent = errors.length ? `Zaktualizowano ${updated}. Błędy: ${errors.join(' | ')}` : `Gotowe! Pobrano ${updated} meczów.`;
     });
 
     document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
       if (!accounts.length) return alert('Najpierw dodaj konto.');
       const statusText = document.getElementById('statusText');
-      let addedCount = 0;
+      let added = 0;
       const errors = [];
 
-      for (let idx = 0; idx < accounts.length; idx++) {
-        const acc = accounts[idx];
+      for (let i = 0; i < accounts.length; i++) {
+        const acc = accounts[i];
         const accId = `${acc.gameName}#${acc.tagLine}`;
         const alreadySaved = Object.values(savedMatches).filter((m) => m.account === accId).length;
         statusText.textContent = `Pobieram starsze: ${accId} (od #${alreadySaved + 1})...`;
@@ -692,15 +945,15 @@
           const data = await res.json();
           if (!res.ok) { errors.push(`${accId}: ${data.error || res.status}`); continue; }
           for (const m of data.matches || []) {
-            if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
+            if (!savedMatches[m.id]) { savedMatches[m.id] = m; added += 1; }
           }
         } catch (e) { errors.push(`${accId}: błąd połączenia`); }
-        if (idx < accounts.length - 1) await sleep(2000);
+        if (i < accounts.length - 1) await sleep(2000);
       }
 
       saveMatches();
       renderAll();
-      statusText.textContent = errors.length ? `Dopisano ${addedCount} starszych. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
+      statusText.textContent = errors.length ? `Dopisano ${added} starszych. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${added} starszych meczów.`;
     });
 
     async function loadLatestDdragonVersion() {
