@@ -113,7 +113,6 @@
     .fbtn:hover { background: var(--op-surface-2); color: #fff; }
     .fbtn.active { background: var(--op-win-badge); color: var(--op-blue); }
 
-    /* MATCH CARD (1:1 OP.GG + BADGES) */
     .m-card {
       display: grid;
       grid-template-columns: 6px 104px 54px 132px 1fr;
@@ -144,17 +143,7 @@
     .m-extra { font-size: 10px; color: var(--text-2); margin-top: 3px; }
     .m-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 5px; }
 
-    /* OP.GG BADGE STYLES */
-    .tag {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1.2;
-      white-space: nowrap;
-    }
+    .tag { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: 700; color: #fff; line-height: 1.2; white-space: nowrap; }
     .tag-multi { background: #e84057; }
     .tag-mvp { background: #e19205; }
     .tag-ace { background: #8c51c5; }
@@ -299,16 +288,52 @@
 
     const ACCOUNTS_KEY = 'lol_tracker_accounts_v1';
     const MATCHES_KEY = 'lol_tracker_matches_v1';
+    const UI_KEY = 'lol_tracker_ui_v1';
+    const DDRAGON_KEY = 'lol_tracker_ddragon_v1';
 
-    let ddragonVersion = '16.24.1';
-    let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
-    let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
-    let mainTab = 'SUMMARY';
-    let roleFilter = 'ALL';
+    let ddragonVersion = localStorage.getItem(DDRAGON_KEY) || '16.24.1';
+    let accounts = [];
+    let savedMatches = {};
+    let uiState = { mainTab: 'SUMMARY', roleFilter: 'ALL' };
+
+    try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); } catch (e) { accounts = []; }
+    try { savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}'); } catch (e) { savedMatches = {}; }
+    try { uiState = { ...uiState, ...JSON.parse(localStorage.getItem(UI_KEY) || '{}') }; } catch (e) {}
+
+    let mainTab = uiState.mainTab || 'SUMMARY';
+    let roleFilter = uiState.roleFilter || 'ALL';
     let sortState = { key: 'games', dir: 'desc' };
 
-    const saveAccounts = () => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-    const saveMatches = () => localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
+    const saveAccounts = () => {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
+    };
+
+    const saveUi = () => {
+      try { localStorage.setItem(UI_KEY, JSON.stringify({ mainTab, roleFilter })); } catch (e) {}
+    };
+
+    const saveMatches = () => {
+      try {
+        localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
+        return true;
+      } catch (e) {
+        // Jeśli localStorage się przepełni (>5MB), usuwamy najstarsze mecze i próbujemy ponownie
+        const statusText = document.getElementById('statusText');
+        const entries = Object.entries(savedMatches).sort((a, b) => (a[1].timestamp || 0) - (b[1].timestamp || 0));
+        while (entries.length > 50) {
+          entries.shift();
+          const trimmed = Object.fromEntries(entries);
+          try {
+            localStorage.setItem(MATCHES_KEY, JSON.stringify(trimmed));
+            savedMatches = trimmed;
+            if (statusText) statusText.textContent = 'Limit pamięci — usunięto najstarsze mecze.';
+            return true;
+          } catch (err) {}
+        }
+        return false;
+      }
+    };
+
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const getKdaNum = (s) => (s.deaths === 0 ? Infinity : (s.kills + s.assists) / s.deaths);
     const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
@@ -341,6 +366,18 @@
       if (!ts) return '';
       return new Date(ts).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     };
+
+    function applyUiState() {
+      document.querySelectorAll('#mainTabs .ptab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === mainTab);
+      });
+      document.getElementById('summaryView').style.display = mainTab === 'SUMMARY' ? 'block' : 'none';
+      document.getElementById('championsView').style.display = mainTab === 'CHAMPIONS' ? 'block' : 'none';
+
+      document.querySelectorAll('#roleFilterBar .fbtn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.role === roleFilter);
+      });
+    }
 
     function renderAccounts() {
       const list = document.getElementById('accountsList');
@@ -622,25 +659,24 @@
     }
 
     function renderAll() {
+      applyUiState();
       renderSummaryTab();
       renderChampionsTab();
     }
 
     document.querySelectorAll('#mainTabs .ptab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#mainTabs .ptab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
         mainTab = btn.dataset.tab;
-        document.getElementById('summaryView').style.display = mainTab === 'SUMMARY' ? 'block' : 'none';
-        document.getElementById('championsView').style.display = mainTab === 'CHAMPIONS' ? 'block' : 'none';
+        saveUi();
+        applyUiState();
       });
     });
 
     document.querySelectorAll('#roleFilterBar .fbtn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#roleFilterBar .fbtn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
         roleFilter = btn.dataset.role;
+        saveUi();
+        applyUiState();
         renderSummaryTab();
       });
     });
@@ -695,7 +731,7 @@
 
       saveMatches();
       renderAll();
-      statusText.textContent = errors.length ? `Zaktualizowano ${updated}. Błędy: ${errors.join(' | ')}` : `Gotowe! Pobrano ${updated} meczów.`;
+      statusText.textContent = errors.length ? `Zaktualizowano ${updated}. Błędy: ${errors.join(' | ')}` : `Gotowe! Pobrano ${updated} meczów (zapisano lokalnie).`;
     });
 
     document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
@@ -717,7 +753,7 @@
             if (!savedMatches[m.id]) { savedMatches[m.id] = m; added += 1; }
           }
         } catch (e) { errors.push(`${accId}: błąd połączenia`); }
-        if (i < accounts.length - 1) await sleep(2000);
+        if (idx < accounts.length - 1) await sleep(2000);
       }
 
       saveMatches();
@@ -730,8 +766,9 @@
         const res = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
         if (!res.ok) return;
         const versions = await res.json();
-        if (Array.isArray(versions) && versions.length > 0) {
+        if (Array.isArray(versions) && versions.length > 0 && versions[0] !== ddragonVersion) {
           ddragonVersion = versions[0];
+          localStorage.setItem(DDRAGON_KEY, ddragonVersion);
           renderAll();
         }
       } catch (e) {}
