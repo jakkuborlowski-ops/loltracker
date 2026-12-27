@@ -3,261 +3,461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoL Multi-Account Role Tracker</title>
+  <title>OP.GG × LoG × DeepLoL — Multi-Account Tracker</title>
   <style>
     :root {
-      --bg-main: #0a0d14;
-      --bg-card: #121622;
-      --bg-input: #0d101a;
-      --border-color: #1e2538;
-      --text-main: #e6e8ee;
-      --text-muted: #94a3b8;
-      --blue-accent: #3b82f6;
-      --blue-hover: #2563eb;
-      --red-accent: #ef4444;
-      --green-accent: #22c55e;
-      --yellow-accent: #eab308;
-      --purple-accent: #a855f7;
-      --gold-accent: #f59e0b;
-      --silver-accent: #cbd5e1;
-      --bronze-accent: #d97706;
+      --bg-main: #1c1c1f;
+      --bg-header: #282830;
+      --bg-card: #31313c;
+      --bg-card-inner: #25252e;
+      --bg-hover: #3b3b49;
+      --border: #3c3c4a;
+      --text-main: #f3f4f6;
+      --text-muted: #9e9eb1;
+      --op-blue: #5383e8;
+      --op-blue-hover: #4171d6;
+      --win-bg: #28344e;
+      --win-border: #2f436e;
+      --win-accent: #5383e8;
+      --loss-bg: #59343b;
+      --loss-border: #703c47;
+      --loss-accent: #e84057;
+      --green: #00d287;
+      --yellow: #f5b942;
+      --purple: #9b6dff;
+      --gold: #f59e0b;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); margin: 0; padding: 24px; min-height: 100vh; font-size: 15px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; font-size: 14px; }
 
-    .page-layout {
-      max-width: 2100px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 290px 1fr 300px;
-      gap: 22px;
-      align-items: start;
-    }
-
-    @media (max-width: 1600px) {
-      .page-layout { grid-template-columns: 1fr; }
-      .sidebar-left { order: 2; }
-      .main-content { order: 1; }
-      .sidebar-right { order: 3; }
-    }
-
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-    header h1 { font-size: 28px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 12px; color: #fff; }
-    header svg { width: 32px; height: 32px; fill: var(--blue-accent); }
-
-    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
-    .card h2 { font-size: 18px; font-weight: 700; margin: 0 0 14px; color: #fff; display: flex; align-items: center; gap: 8px; }
-
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    input, select, button { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 11px 16px; font-size: 15px; outline: none; transition: all 0.2s; }
-    input:focus, select:focus { border-color: var(--blue-accent); }
-    input { flex: 1; min-width: 240px; }
-
-    button { background: var(--blue-accent); border-color: var(--blue-accent); font-weight: 600; cursor: pointer; color: #fff; }
-    button:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
-    button.secondary { background: #1e2436; border-color: #313b56; color: var(--text-muted); }
-    button.secondary:hover { background: #283048; color: #fff; }
-    button.danger { background: transparent; border-color: rgba(239, 68, 68, 0.35); color: var(--red-accent); padding: 7px 14px; font-size: 13px; }
-    button.danger:hover { background: rgba(239, 68, 68, 0.15); border-color: var(--red-accent); }
-
-    .accounts-box { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; border-top: 1px solid var(--border-color); padding-top: 14px; }
-    .acc-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04); font-size: 15px; }
-    .acc-item strong { color: #f1f5f9; }
-    .status-text { font-size: 14px; color: var(--text-muted); margin-left: 8px; }
-
-    .sticky-sidebar { position: sticky; top: 24px; }
-
-    .trophy-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .trophy-card:last-child { margin-bottom: 0; }
-    .trophy-card.gold { border-color: rgba(245, 158, 11, 0.6); box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.08); }
-    .trophy-card.silver { border-color: rgba(203, 213, 225, 0.5); box-shadow: inset 0 0 18px rgba(203, 213, 225, 0.06); }
-    .trophy-card.bronze { border-color: rgba(217, 119, 6, 0.5); box-shadow: inset 0 0 18px rgba(217, 119, 6, 0.06); }
-
-    .trophy-avatar-wrap { position: relative; flex-shrink: 0; }
-    .trophy-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      object-fit: cover;
-      display: block;
-      border: 2px solid var(--border-color);
-    }
-    .trophy-card.gold .trophy-avatar { border-color: var(--gold-accent); }
-    .trophy-card.silver .trophy-avatar { border-color: var(--silver-accent); }
-    .trophy-card.bronze .trophy-avatar { border-color: var(--bronze-accent); }
-
-    .trophy-icon {
-      position: absolute;
-      bottom: -6px;
-      right: -6px;
-      font-size: 18px;
-      background: var(--bg-card);
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border-color);
-    }
-
-    .trophy-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .trophy-rank { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
-    .trophy-card.gold .trophy-rank { color: var(--gold-accent); }
-    .trophy-card.silver .trophy-rank { color: var(--silver-accent); }
-    .trophy-card.bronze .trophy-rank { color: var(--bronze-accent); }
-    .trophy-champ { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .trophy-stats { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-    .trophy-wr { font-weight: 700; color: var(--green-accent); }
-
-    .main-champ-item {
+    /* TOP NAVBAR (OP.GG style) */
+    .navbar {
+      background: var(--op-blue);
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: #fff; letter-spacing: -0.3px; }
+    .brand span { background: rgba(0,0,0,0.22); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      flex: 1;
+      max-width: 560px;
+      min-width: 280px;
+    }
+    .search-bar select {
+      border: none;
+      background: #ecf2ff;
+      color: #2f436e;
+      font-weight: 800;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      margin-bottom: 10px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .search-bar input {
+      flex: 1;
+      border: none;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #1c1c1f;
+      outline: none;
+    }
+    .search-bar button {
+      border: none;
+      background: #1c1c1f;
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 18px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .search-bar button:hover { background: #31313c; }
+
+    /* SUB HEADER (Actions & Accounts) */
+    .sub-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+    .container { max-width: 1560px; margin: 0 auto; }
+
+    .accounts-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .acc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .acc-chip small { color: var(--text-muted); font-weight: 700; }
+    .acc-chip button {
+      background: transparent;
+      border: none;
+      color: var(--loss-accent);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
       font-size: 14px;
     }
-    .main-champ-item:last-child { margin-bottom: 0; }
-    .main-champ-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
-    .main-champ-img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
 
-    .summary-grid { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; font-size: 15px; }
-    .summary-item { background: var(--bg-input); border: 1px solid var(--border-color); padding: 14px 18px; border-radius: 10px; flex: 1; min-width: 160px; }
-    .summary-item .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .summary-item .value { font-size: 22px; font-weight: 700; color: #fff; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      background: var(--op-blue);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--op-blue-hover); }
+    .btn.secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .btn.secondary:hover { background: var(--bg-hover); }
+    .btn.danger { background: transparent; color: var(--loss-accent); border: 1px solid rgba(232,64,87,0.4); }
+    .btn.danger:hover { background: rgba(232,64,87,0.15); }
+    select.dark-select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .status-text { font-size: 13px; color: var(--green); font-weight: 600; margin-left: 6px; }
 
-    .badges-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-    .role-badge { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 10px; flex: 1; min-width: 160px; font-size: 15px; }
-    .role-badge .name { font-weight: 700; }
-    .role-badge .wr { font-weight: 700; }
+    /* MAIN GRID (OP.GG 2-column classic + DeepLoL clean cards) */
+    .main-wrap { padding: 20px 24px; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { .main-grid { grid-template-columns: 1fr; } }
 
-    .grid-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    @media (max-width: 1150px) { .grid-roles { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 720px) { .grid-roles { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--bg-card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.14);
+    }
+    .card-body { padding: 14px 16px; }
 
-    .role-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; height: 100%; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); position: relative; overflow: hidden; }
-    .role-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; }
-    .role-card.role-TOP::before { background: var(--blue-accent); }
-    .role-card.role-JUNGLE::before { background: var(--green-accent); }
-    .role-card.role-MIDDLE::before { background: var(--purple-accent); }
-    .role-card.role-BOTTOM::before { background: var(--red-accent); }
-    .role-card.role-UTILITY::before { background: var(--gold-accent); }
+    /* SUMMARY KPI (OP.GG + LoG) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .wr-donut {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: conic-gradient(var(--op-blue) 0% 50%, var(--loss-accent) 50% 100%);
+    }
+    .wr-donut-inner {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .wr-donut-inner strong { font-size: 18px; color: #fff; line-height: 1; }
+    .wr-donut-inner span { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
-    .role-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .role-title span { padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 800; }
-    .role-card.role-TOP .role-title span { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-    .role-card.role-JUNGLE .role-title span { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .role-card.role-MIDDLE .role-title span { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
-    .role-card.role-BOTTOM .role-title span { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .role-card.role-UTILITY .role-title span { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .kpi-stats { display: flex; flex-direction: column; gap: 6px; }
+    .kpi-record { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .kpi-kda-big { font-size: 22px; font-weight: 800; color: #fff; }
+    .kpi-kda-sub { font-size: 13px; color: var(--text-muted); }
+    .kpi-kda-sub b.d { color: var(--loss-accent); }
 
-    .role-meta { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+    /* PREFERRED ROLES (League of Graphs style) */
+    .role-bars { display: flex; flex-direction: column; gap: 10px; }
+    .role-bar-item { display: grid; grid-template-columns: 74px 1fr 54px 48px; align-items: center; gap: 10px; font-size: 13px; }
+    .role-bar-label { font-weight: 800; color: #fff; font-size: 12px; }
+    .role-bar-track { height: 10px; background: var(--bg-card-inner); border-radius: 5px; overflow: hidden; }
+    .role-bar-fill { height: 100%; background: var(--op-blue); border-radius: 5px; }
+    .role-bar-wr { font-weight: 800; text-align: right; }
+    .role-bar-games { color: var(--text-muted); text-align: right; font-size: 12px; }
 
+    /* DEEPLOL PODIUM */
+    .podium-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .podium-item:last-child { margin-bottom: 0; }
+    .podium-item.gold { border-color: rgba(245,158,11,0.6); }
+    .podium-item.silver { border-color: rgba(203,213,225,0.45); }
+    .podium-item.bronze { border-color: rgba(217,119,6,0.5); }
+    .podium-img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+    .podium-info { flex: 1; min-width: 0; }
+    .podium-name { font-weight: 800; font-size: 14px; color: #fff; }
+    .podium-sub { font-size: 12px; color: var(--text-muted); }
+    .podium-wr { font-size: 15px; font-weight: 800; color: var(--green); }
+
+    /* LEFT CHAMP LIST (OP.GG style) */
+    .champ-row-side {
+      display: grid;
+      grid-template-columns: 38px 1fr 78px 66px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .champ-row-side:last-child { border-bottom: none; }
+    .champ-row-side img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    .champ-name-col { display: flex; flex-direction: column; min-width: 0; }
+    .champ-name-col strong { font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .champ-name-col span { font-size: 11px; color: var(--text-muted); }
+    .champ-kda-col { text-align: right; display: flex; flex-direction: column; }
+    .champ-kda-col strong { font-size: 12px; }
+    .champ-kda-col span { font-size: 11px; color: var(--text-muted); }
+    .champ-wr-col { text-align: right; display: flex; flex-direction: column; }
+    .champ-wr-col strong { font-size: 13px; }
+    .champ-wr-col span { font-size: 11px; color: var(--text-muted); }
+
+    /* TABS (DeepLoL / OP.GG navigation) */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--bg-hover); color: #fff; }
+    .tab-btn.active { background: var(--op-blue); color: #fff; border-color: var(--op-blue); }
+
+    /* ROLE TABLE (DeepLoL clean look) */
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { text-align: left; padding: 8px 5px; font-size: 12px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-color); text-transform: uppercase; user-select: none; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      background: var(--bg-card-inner);
+      user-select: none;
+    }
     th.sortable { cursor: pointer; }
     th.sortable:hover { color: #fff; }
-    th.active-sort { color: var(--blue-accent); }
-    td { padding: 10px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); vertical-align: middle; }
+    th.active-sort { color: var(--op-blue); }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
 
-    .champ-cell { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: #f1f5f9; }
-    .champ-img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12); object-fit: cover; }
+    .td-champ { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; font-size: 14px; }
+    .td-champ img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
 
-    .wr-cell { font-weight: 700; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
-    .wr-bar { height: 5px; width: 48px; background: rgba(239, 68, 68, 0.4); border-radius: 3px; overflow: hidden; }
-    .wr-bar-fill { height: 100%; background: var(--green-accent); }
+    .wr-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .wr-bar { width: 70px; height: 8px; background: var(--loss-accent); border-radius: 4px; overflow: hidden; }
+    .wr-bar-fill { height: 100%; background: var(--op-blue); }
 
-    .kda-cell { display: flex; flex-direction: column; font-size: 13px; }
-    .kda-numbers { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-    .kda-ratio { font-weight: 700; font-size: 13px; margin-top: 2px; }
+    /* MATCH HISTORY (OP.GG style) */
+    .match-list { display: flex; flex-direction: column; gap: 8px; }
+    .match-card {
+      display: grid;
+      grid-template-columns: 92px 54px 1fr 120px 110px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border-left: 5px solid var(--win-accent);
+      background: var(--win-bg);
+    }
+    .match-card.loss { border-left-color: var(--loss-accent); background: var(--loss-bg); }
+    @media (max-width: 720px) { .match-card { grid-template-columns: 74px 48px 1fr; } .match-hide-sm { display: none; } }
 
-    .kda-low { color: #94a3b8; }
-    .kda-med { color: #f1f5f9; }
-    .kda-blue { color: #38bdf8; font-weight: 700; }
-    .kda-green { color: #22c55e; font-weight: 700; }
-    .kda-gold { color: #f59e0b; font-weight: 700; }
+    .match-res { font-size: 12px; }
+    .match-res strong { display: block; font-size: 13px; color: var(--win-accent); }
+    .match-card.loss .match-res strong { color: var(--loss-accent); }
+    .match-res span { color: var(--text-muted); font-size: 11px; }
+    .match-img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+    .match-champ strong { display: block; font-size: 14px; color: #fff; }
+    .match-champ span { font-size: 12px; color: var(--text-muted); }
+    .match-kda { text-align: center; }
+    .match-kda strong { font-size: 15px; color: #fff; }
+    .match-kda strong b.d { color: var(--loss-accent); }
+    .match-kda span { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .match-role-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.28);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      color: #fff;
+    }
 
-    .empty-state { text-align: center; color: var(--text-muted); font-size: 14px; padding: 24px 10px; }
+    .kda-low { color: #9e9eb1; }
+    .kda-med { color: #f3f4f6; }
+    .kda-blue { color: #5383e8; font-weight: 800; }
+    .kda-green { color: #00d287; font-weight: 800; }
+    .kda-gold { color: #f59e0b; font-weight: 800; }
+
+    .empty-state { text-align: center; color: var(--text-muted); padding: 24px 10px; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="page-layout">
-    <aside class="sidebar-left sticky-sidebar">
-      <div class="card">
-        <h2>🔥 Najczęściej grane</h2>
-        <div id="mostPlayedContainer">
-          <div class="empty-state">Brak danych.</div>
-        </div>
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="brand">
+      OP.GG × LoG × DeepLoL
+      <span>TRACKER</span>
+    </div>
+    <div class="search-bar">
+      <select id="regionSelect">
+        <option value="EUNE">EUNE</option>
+        <option value="EUW">EUW</option>
+        <option value="NA">NA</option>
+      </select>
+      <input id="riotIdInput" placeholder="Wpisz Riot ID np. Nick#TAG" />
+      <button id="addBtn">Dodaj konto</button>
+    </div>
+  </nav>
+
+  <!-- SUB HEADER -->
+  <div class="sub-header">
+    <div class="container">
+      <div id="accountsList" class="accounts-strip"></div>
+      <div class="controls-row">
+        <select id="countSelect" class="dark-select">
+          <option value="10">Ostatnie 10 gier / konto</option>
+          <option value="20" selected>Ostatnie 20 gier / konto</option>
+          <option value="40">Ostatnie 40 gier / konto</option>
+        </select>
+        <button id="fetchBtn" class="btn">Aktualizuj mecze</button>
+        <button id="fetchOlderBtn" class="btn secondary">Pobierz starsze (+20)</button>
+        <button id="clearHistoryBtn" class="btn danger">Wyczyść historię lokalną</button>
+        <span id="statusText" class="status-text"></span>
       </div>
-    </aside>
+    </div>
+  </div>
 
-    <main class="main-content">
-      <header>
-        <svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.99L18.47 19H5.53L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
-        <h1>LoL Multi-Account Role Tracker</h1>
-      </header>
-
-      <div class="card">
-        <div class="row">
-          <input id="riotIdInput" placeholder="Nick#TAG (np. Faker#KR1)" />
-          <select id="regionSelect">
-            <option value="EUNE">EUNE</option>
-            <option value="EUW">EUW</option>
-            <option value="NA">NA</option>
-          </select>
-          <button id="addBtn">Dodaj konto</button>
+  <!-- MAIN CONTENT -->
+  <div class="main-wrap">
+    <div class="container main-grid">
+      <!-- LEFT COLUMN (OP.GG + LoG + DeepLoL Podium) -->
+      <aside>
+        <div class="card">
+          <div class="card-header">Podsumowanie ogólne</div>
+          <div class="card-body" id="summaryCard">
+            <div class="empty-state">Brak danych. Dodaj konto i pobierz mecze.</div>
+          </div>
         </div>
 
-        <div id="accountsList" class="accounts-box"></div>
-
-        <div class="row">
-          <select id="countSelect">
-            <option value="10">Pobierz ostatnie 10 gier / konto</option>
-            <option value="20" selected>Pobierz ostatnie 20 gier / konto</option>
-            <option value="40">Pobierz ostatnie 40 gier / konto</option>
-          </select>
-          <button id="fetchBtn">Pobierz i dopisz nowe mecze</button>
-          <button id="fetchOlderBtn" class="secondary">Pobierz starsze mecze (+20)</button>
-          <button id="clearHistoryBtn" class="secondary">Wyczyść historię lokalną</button>
-          <span id="statusText" class="status-text"></span>
+        <div class="card">
+          <div class="card-header">Rozkład ról (League of Graphs)</div>
+          <div class="card-body" id="rolesDistCard">
+            <div class="empty-state">Brak danych.</div>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>Podsumowanie ogólne (wszystkie zapisane mecze)</h2>
-        <div id="summaryContainer">
-          <div class="empty-state">Brak zapisanych meczów.</div>
+        <div class="card">
+          <div class="card-header">🏆 Top Winratio (min. 3 gry)</div>
+          <div class="card-body" id="podiumCard">
+            <div class="empty-state">Brak danych.</div>
+          </div>
         </div>
-      </div>
 
-      <div id="roleTablesContainer" class="grid-roles"></div>
-    </main>
-
-    <aside class="sidebar-right sticky-sidebar">
-      <div class="card">
-        <h2>🏆 Top Winratio (min. 3 gry)</h2>
-        <div id="topWrContainer">
-          <div class="empty-state">Brak danych.</div>
+        <div class="card">
+          <div class="card-header">Najczęściej grane postacie</div>
+          <div class="card-body" id="mostPlayedCard">
+            <div class="empty-state">Brak danych.</div>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+
+      <!-- RIGHT COLUMN (TABS: ROLE TABLES / MATCH HISTORY) -->
+      <main>
+        <div class="tabs" id="roleTabs">
+          <button class="tab-btn active" data-tab="ALL">Wszystkie role</button>
+          <button class="tab-btn" data-tab="TOP">TOP</button>
+          <button class="tab-btn" data-tab="JUNGLE">JUNGLE</button>
+          <button class="tab-btn" data-tab="MIDDLE">MID</button>
+          <button class="tab-btn" data-tab="BOTTOM">ADC</button>
+          <button class="tab-btn" data-tab="UTILITY">SUPPORT</button>
+          <button class="tab-btn" data-tab="HISTORY">Historia gier</button>
+        </div>
+
+        <div class="card" id="mainPanelCard">
+          <div class="card-header" id="mainPanelTitle">Statystyki postaci</div>
+          <div id="mainPanelBody">
+            <div class="empty-state">Brak zapisanych meczów.</div>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
 
   <script>
@@ -268,6 +468,7 @@
       { key: 'BOTTOM', label: 'ADC' },
       { key: 'UTILITY', label: 'SUPPORT' }
     ];
+    const ROLE_LABELS = Object.fromEntries(ROLES_ORDER.map((r) => [r.key, r.label]));
 
     const ACCOUNTS_KEY = 'lol_tracker_accounts_v1';
     const MATCHES_KEY = 'lol_tracker_matches_v1';
@@ -275,16 +476,13 @@
     let ddragonVersion = '16.24.1';
     let accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
     let savedMatches = JSON.parse(localStorage.getItem(MATCHES_KEY) || '{}');
-
-    const roleSortState = {};
-    for (const r of ROLES_ORDER) {
-      roleSortState[r.key] = { key: 'games', dir: 'desc' };
-    }
+    let activeTab = 'ALL';
+    let sortState = { key: 'games', dir: 'desc' };
 
     const saveAccounts = () => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
     const saveMatches = () => localStorage.setItem(MATCHES_KEY, JSON.stringify(savedMatches));
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const getKdaValue = (s) => (s.deaths === 0 ? Infinity : (s.kills + s.assists) / s.deaths);
+    const getKdaNum = (s) => (s.deaths === 0 ? Infinity : (s.kills + s.assists) / s.deaths);
 
     const getChampImgUrl = (champ) => {
       const normalized = champ === 'FiddleSticks' ? 'Fiddlesticks' : champ;
@@ -294,279 +492,37 @@
     const getKdaClass = (ratio) => {
       if (ratio === 'Perfect') return 'kda-gold';
       const r = parseFloat(ratio);
-      if (r >= 5.0) return 'kda-gold';
-      if (r >= 4.0) return 'kda-green';
-      if (r >= 3.0) return 'kda-blue';
-      if (r >= 2.0) return 'kda-med';
+      if (r >= 5) return 'kda-gold';
+      if (r >= 4) return 'kda-green';
+      if (r >= 3) return 'kda-blue';
+      if (r >= 2) return 'kda-med';
       return 'kda-low';
-    };
-
-    const formatKdaHtml = (k, d, a, g) => {
-      if (!g) return '-';
-      const avgK = (k / g).toFixed(1);
-      const avgD = (d / g).toFixed(1);
-      const avgA = (a / g).toFixed(1);
-      const ratio = d === 0 ? 'Perfect' : ((k + a) / d).toFixed(2);
-      const kdaLabel = d === 0 ? 'Perfect' : `${ratio} KDA`;
-      return `
-        <div class="kda-cell">
-          <span class="kda-numbers">${avgK}/${avgD}/${avgA}</span>
-          <span class="kda-ratio ${getKdaClass(ratio)}">${kdaLabel}</span>
-        </div>`;
     };
 
     const emptyBucket = () => ({ wins: 0, games: 0, kills: 0, deaths: 0, assists: 0 });
 
-    window.sortRoleTable = (roleKey, sortKey) => {
-      const current = roleSortState[roleKey];
-      if (current.key === sortKey) {
-        current.dir = current.dir === 'desc' ? 'asc' : 'desc';
-      } else {
-        current.key = sortKey;
-        current.dir = 'desc';
-      }
-      renderStats();
+    const formatDate = (ts) => {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     };
-
-    function getSortArrow(roleKey, colKey) {
-      const s = roleSortState[roleKey];
-      if (s.key !== colKey) return '';
-      return s.dir === 'desc' ? ' ▼' : ' ▲';
-    }
 
     function renderAccounts() {
       const list = document.getElementById('accountsList');
       if (!accounts.length) {
-        list.innerHTML = '<div class="empty-state" style="padding: 8px 0;">Brak zapisanych kont.</div>';
+        list.innerHTML = '<span style="font-size:13px; color:var(--text-muted);">Brak dodanych kont — wpisz Nick#TAG na górnym pasku.</span>';
         return;
       }
       list.innerHTML = accounts
         .map(
           (acc, i) => `
-          <div class="acc-item">
-            <span><strong>${acc.gameName}#${acc.tagLine}</strong> <span style="font-size:12px; color:var(--text-muted);">(${acc.region})</span></span>
-            <button class="danger" onclick="removeAccount(${i})">Usuń</button>
+          <div class="acc-chip">
+            <span>${acc.gameName}#${acc.tagLine}</span>
+            <small>${acc.region}</small>
+            <button title="Usuń" onclick="removeAccount(${i})">×</button>
           </div>`
         )
         .join('');
-    }
-
-    function renderSidebars(globalChamps) {
-      const topWrContainer = document.getElementById('topWrContainer');
-      const mostPlayedContainer = document.getElementById('mostPlayedContainer');
-
-      const entries = Object.entries(globalChamps);
-      if (!entries.length) {
-        topWrContainer.innerHTML = '<div class="empty-state">Brak danych.</div>';
-        mostPlayedContainer.innerHTML = '<div class="empty-state">Brak danych.</div>';
-        return;
-      }
-
-      let eligible = entries.filter(([, s]) => s.games >= 3);
-      if (eligible.length < 3) eligible = entries;
-
-      const top3Wr = eligible
-        .sort((a, b) => {
-          const wrA = a[1].wins / a[1].games;
-          const wrB = b[1].wins / b[1].games;
-          if (wrB !== wrA) return wrB - wrA;
-          return b[1].games - a[1].games;
-        })
-        .slice(0, 3);
-
-      const podiumMeta = [
-        { cls: 'gold', icon: '🥇', label: 'Złoty Puchar' },
-        { cls: 'silver', icon: '🥈', label: 'Srebrny Puchar' },
-        { cls: 'bronze', icon: '🥉', label: 'Brązowy Puchar' }
-      ];
-
-      topWrContainer.innerHTML = top3Wr
-        .map(([champ, s], i) => {
-          const wr = ((s.wins / s.games) * 100).toFixed(1);
-          const meta = podiumMeta[i];
-          return `
-            <div class="trophy-card ${meta.cls}">
-              <div class="trophy-avatar-wrap">
-                <img class="trophy-avatar" src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
-                <span class="trophy-icon">${meta.icon}</span>
-              </div>
-              <div class="trophy-info">
-                <span class="trophy-rank">${meta.label}</span>
-                <span class="trophy-champ">${champ}</span>
-                <span class="trophy-stats"><span class="trophy-wr">${wr}% WR</span> · ${s.wins}W / ${s.games - s.wins}L</span>
-              </div>
-            </div>`;
-        })
-        .join('');
-
-      const top5Played = [...entries].sort((a, b) => b[1].games - a[1].games).slice(0, 5);
-      mostPlayedContainer.innerHTML = top5Played
-        .map(([champ, s]) => {
-          const wr = ((s.wins / s.games) * 100).toFixed(1);
-          return `
-            <div class="main-champ-item">
-              <div class="main-champ-left">
-                <img class="main-champ-img" src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
-                <span>${champ}</span>
-              </div>
-              <div style="text-align:right; font-size:12px;">
-                <div style="font-weight:700; color:#fff;">${s.games} gier</div>
-                <div style="color:${wr >= 55 ? 'var(--green-accent)' : wr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${wr}% WR</div>
-              </div>
-            </div>`;
-        })
-        .join('');
-    }
-
-    function renderStats() {
-      const allMatches = Object.values(savedMatches);
-      const summaryContainer = document.getElementById('summaryContainer');
-      const roleTables = document.getElementById('roleTablesContainer');
-
-      if (!allMatches.length) {
-        summaryContainer.innerHTML = '<div class="empty-state">Brak zapisanych meczów.</div>';
-        roleTables.innerHTML = '';
-        renderSidebars({});
-        return;
-      }
-
-      const roleTotals = {};
-      const roleChamps = {};
-      const globalChamps = {};
-
-      for (const r of ROLES_ORDER) {
-        roleTotals[r.key] = emptyBucket();
-        roleChamps[r.key] = {};
-      }
-
-      let totalGames = 0, totalWins = 0, totalK = 0, totalD = 0, totalA = 0;
-
-      for (const m of allMatches) {
-        const w = m.win ? 1 : 0;
-        totalGames += 1;
-        totalWins += w;
-        totalK += m.kills;
-        totalD += m.deaths;
-        totalA += m.assists;
-
-        if (!globalChamps[m.champion]) globalChamps[m.champion] = emptyBucket();
-        globalChamps[m.champion].games += 1;
-        globalChamps[m.champion].wins += w;
-        globalChamps[m.champion].kills += m.kills;
-        globalChamps[m.champion].deaths += m.deaths;
-        globalChamps[m.champion].assists += m.assists;
-
-        if (roleTotals[m.role]) {
-          const rt = roleTotals[m.role];
-          rt.games += 1;
-          rt.wins += w;
-          rt.kills += m.kills;
-          rt.deaths += m.deaths;
-          rt.assists += m.assists;
-
-          if (!roleChamps[m.role][m.champion]) roleChamps[m.role][m.champion] = emptyBucket();
-          const rc = roleChamps[m.role][m.champion];
-          rc.games += 1;
-          rc.wins += w;
-          rc.kills += m.kills;
-          rc.deaths += m.deaths;
-          rc.assists += m.assists;
-        }
-      }
-
-      renderSidebars(globalChamps);
-
-      const globalWr = ((totalWins / totalGames) * 100).toFixed(1);
-      const globalKdaRatio = totalD === 0 ? 'Perfect' : ((totalK + totalA) / totalD).toFixed(2);
-      const globalKdaText = totalD === 0 ? 'Perfect' : `${globalKdaRatio} KDA`;
-
-      summaryContainer.innerHTML = `
-        <div class="summary-grid">
-          <div class="summary-item"><div class="label">Mecze</div><div class="value">${totalGames}</div></div>
-          <div class="summary-item"><div class="label">W / L</div><div class="value">${totalWins}W / ${totalGames - totalWins}L</div></div>
-          <div class="summary-item"><div class="label">Globalne Winratio</div><div class="value" style="color:${globalWr >= 55 ? 'var(--green-accent)' : globalWr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${globalWr}%</div></div>
-          <div class="summary-item"><div class="label">Średnie KDA</div><div class="value">${(totalK/totalGames).toFixed(1)}/${(totalD/totalGames).toFixed(1)}/${(totalA/totalGames).toFixed(1)} <span style="font-size:12px; color:var(--text-muted); font-weight:normal;">(${globalKdaText})</span></div></div>
-        </div>
-        <div class="badges-row">
-          ${ROLES_ORDER.map(({ key, label }) => {
-            const s = roleTotals[key];
-            if (!s.games) return '';
-            const wr = ((s.wins / s.games) * 100).toFixed(1);
-            return `
-              <div class="role-badge">
-                <span class="name">${label}</span>
-                <span style="color:var(--text-muted);">${s.games}g</span>
-                <span class="wr" style="color:${wr >= 55 ? 'var(--green-accent)' : wr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${wr}%</span>
-              </div>`;
-          }).join('')}
-        </div>`;
-
-      roleTables.innerHTML = ROLES_ORDER.map(({ key, label }) => {
-        const s = roleTotals[key];
-        const sortCfg = roleSortState[key];
-
-        const champsList = Object.entries(roleChamps[key]).sort((a, b) => {
-          const sa = a[1], sb = b[1];
-          let valA = sa.games, valB = sb.games;
-          if (sortCfg.key === 'wr') {
-            valA = sa.wins / sa.games;
-            valB = sb.wins / sb.games;
-          } else if (sortCfg.key === 'kda') {
-            valA = getKdaValue(sa);
-            valB = getKdaValue(sb);
-          }
-          if (valA === valB) return sb.games - sa.games;
-          return sortCfg.dir === 'desc' ? valB - valA : valA - valB;
-        });
-
-        if (!s.games) {
-          return `<div class="role-card role-${key}"><div class="role-header"><div class="role-title"><span>${label}</span></div></div><div class="empty-state">Brak gier</div></div>`;
-        }
-
-        const roleWr = ((s.wins / s.games) * 100).toFixed(1);
-        const roleKdaRatio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
-
-        return `
-          <div class="role-card role-${key}">
-            <div class="role-header">
-              <div class="role-title"><span>${label}</span></div>
-              <div style="font-size:14px; font-weight:700; color:${roleWr >= 55 ? 'var(--green-accent)' : roleWr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${roleWr}% WR</div>
-            </div>
-            <div class="role-meta">${s.games}g | ${s.wins}W-${s.games - s.wins}L | ${roleKdaRatio} KDA</div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Champ</th>
-                  <th class="sortable ${sortCfg.key === 'games' ? 'active-sort' : ''}" style="text-align:center;" onclick="sortRoleTable('${key}', 'games')">Gry${getSortArrow(key, 'games')}</th>
-                  <th>W/L</th>
-                  <th class="sortable ${sortCfg.key === 'wr' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'wr')">WR${getSortArrow(key, 'wr')}</th>
-                  <th class="sortable ${sortCfg.key === 'kda' ? 'active-sort' : ''}" onclick="sortRoleTable('${key}', 'kda')">KDA${getSortArrow(key, 'kda')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${champsList.map(([champ, cs]) => {
-                  const wr = ((cs.wins / cs.games) * 100).toFixed(1);
-                  return `
-                    <tr>
-                      <td class="champ-cell">
-                        <img class="champ-img" src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
-                        <span>${champ}</span>
-                      </td>
-                      <td style="text-align:center; font-weight:600;">${cs.games}</td>
-                      <td style="color:var(--text-muted);">${cs.wins}/${cs.games - cs.wins}</td>
-                      <td>
-                        <div class="wr-cell">
-                          <span style="color:${wr >= 55 ? 'var(--green-accent)' : wr >= 48 ? 'var(--yellow-accent)' : 'var(--red-accent)'}">${wr}%</span>
-                          <div class="wr-bar"><div class="wr-bar-fill" style="width:${wr}%"></div></div>
-                        </div>
-                      </td>
-                      <td>${formatKdaHtml(cs.kills, cs.deaths, cs.assists, cs.games)}</td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>`;
-      }).join('');
     }
 
     window.removeAccount = (index) => {
@@ -574,6 +530,254 @@
       saveAccounts();
       renderAccounts();
     };
+
+    window.setSort = (key) => {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        sortState.key = key;
+        sortState.dir = 'desc';
+      }
+      renderAll();
+    };
+
+    const sortArrow = (key) => (sortState.key === key ? (sortState.dir === 'desc' ? ' ▼' : ' ▲') : '');
+
+    function renderAll() {
+      const allMatches = Object.values(savedMatches);
+      const summaryCard = document.getElementById('summaryCard');
+      const rolesDistCard = document.getElementById('rolesDistCard');
+      const podiumCard = document.getElementById('podiumCard');
+      const mostPlayedCard = document.getElementById('mostPlayedCard');
+      const mainPanelTitle = document.getElementById('mainPanelTitle');
+      const mainPanelBody = document.getElementById('mainPanelBody');
+
+      if (!allMatches.length) {
+        summaryCard.innerHTML = '<div class="empty-state">Brak danych. Dodaj konto i pobierz mecze.</div>';
+        rolesDistCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
+        podiumCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
+        mostPlayedCard.innerHTML = '<div class="empty-state">Brak danych.</div>';
+        mainPanelBody.innerHTML = '<div class="empty-state">Brak zapisanych meczów.</div>';
+        return;
+      }
+
+      const global = emptyBucket();
+      const roleTotals = {};
+      const globalChamps = {};
+      const roleChamps = {};
+
+      for (const r of ROLES_ORDER) {
+        roleTotals[r.key] = emptyBucket();
+        roleChamps[r.key] = {};
+      }
+
+      for (const m of allMatches) {
+        const w = m.win ? 1 : 0;
+        global.games += 1; global.wins += w; global.kills += m.kills; global.deaths += m.deaths; global.assists += m.assists;
+
+        if (!globalChamps[m.champion]) globalChamps[m.champion] = emptyBucket();
+        const gc = globalChamps[m.champion];
+        gc.games += 1; gc.wins += w; gc.kills += m.kills; gc.deaths += m.deaths; gc.assists += m.assists;
+
+        if (roleTotals[m.role]) {
+          const rt = roleTotals[m.role];
+          rt.games += 1; rt.wins += w; rt.kills += m.kills; rt.deaths += m.deaths; rt.assists += m.assists;
+
+          if (!roleChamps[m.role][m.champion]) roleChamps[m.role][m.champion] = emptyBucket();
+          const rc = roleChamps[m.role][m.champion];
+          rc.games += 1; rc.wins += w; rc.kills += m.kills; rc.deaths += m.deaths; rc.assists += m.assists;
+        }
+      }
+
+      // 1. Summary Donut (OP.GG)
+      const wrPct = ((global.wins / global.games) * 100).toFixed(1);
+      const kdaRatio = global.deaths === 0 ? 'Perfect' : ((global.kills + global.assists) / global.deaths).toFixed(2);
+      summaryCard.innerHTML = `
+        <div class="kpi-grid">
+          <div class="wr-donut" style="background: conic-gradient(var(--op-blue) 0% ${wrPct}%, var(--loss-accent) ${wrPct}% 100%);">
+            <div class="wr-donut-inner">
+              <strong>${wrPct}%</strong>
+              <span>${global.games} gier</span>
+            </div>
+          </div>
+          <div class="kpi-stats">
+            <div class="kpi-record">${global.games}G &nbsp;${global.wins}W &nbsp;${global.games - global.wins}L</div>
+            <div class="kpi-kda-big ${getKdaClass(kdaRatio)}">${kdaRatio === 'Perfect' ? 'Perfect' : kdaRatio + ':1'} KDA</div>
+            <div class="kpi-kda-sub">${(global.kills/global.games).toFixed(1)} / <b class="d">${(global.deaths/global.games).toFixed(1)}</b> / ${(global.assists/global.games).toFixed(1)}</div>
+          </div>
+        </div>`;
+
+      // 2. Role Distribution (League of Graphs)
+      rolesDistCard.innerHTML = `
+        <div class="role-bars">
+          ${ROLES_ORDER.map(({ key, label }) => {
+            const s = roleTotals[key];
+            const share = global.games ? ((s.games / global.games) * 100).toFixed(0) : 0;
+            const rwr = s.games ? ((s.wins / s.games) * 100).toFixed(0) : 0;
+            return `
+              <div class="role-bar-item">
+                <span class="role-bar-label">${label}</span>
+                <div class="role-bar-track"><div class="role-bar-fill" style="width:${share}%"></div></div>
+                <span class="role-bar-wr" style="color:${!s.games ? 'var(--text-muted)' : rwr >= 55 ? 'var(--green)' : rwr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${s.games ? rwr + '%' : '-'}</span>
+                <span class="role-bar-games">${s.games}g</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      // 3. Podium (DeepLoL)
+      const champEntries = Object.entries(globalChamps);
+      let eligible = champEntries.filter(([, s]) => s.games >= 3);
+      if (eligible.length < 3) eligible = champEntries;
+      const top3 = eligible
+        .sort((a, b) => {
+          const wrA = a[1].wins / a[1].games;
+          const wrB = b[1].wins / b[1].games;
+          return wrB !== wrA ? wrB - wrA : b[1].games - a[1].games;
+        })
+        .slice(0, 3);
+      const medals = [
+        { cls: 'gold', icon: '🥇' },
+        { cls: 'silver', icon: '🥈' },
+        { cls: 'bronze', icon: '🥉' }
+      ];
+      podiumCard.innerHTML = top3
+        .map(([champ, s], i) => {
+          const wr = ((s.wins / s.games) * 100).toFixed(1);
+          return `
+            <div class="podium-item ${medals[i].cls}">
+              <img class="podium-img" src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
+              <div class="podium-info">
+                <div class="podium-name">${medals[i].icon} ${champ}</div>
+                <div class="podium-sub">${s.wins}W / ${s.games - s.wins}L (${s.games}g)</div>
+              </div>
+              <div class="podium-wr">${wr}%</div>
+            </div>`;
+        })
+        .join('');
+
+      // 4. Most Played (OP.GG sidebar)
+      const top6Played = [...champEntries].sort((a, b) => b[1].games - a[1].games).slice(0, 6);
+      mostPlayedCard.innerHTML = top6Played
+        .map(([champ, s]) => {
+          const wr = ((s.wins / s.games) * 100).toFixed(0);
+          const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+          return `
+            <div class="champ-row-side">
+              <img src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
+              <div class="champ-name-col">
+                <strong>${champ}</strong>
+                <span>${s.wins}W ${s.games - s.wins}L</span>
+              </div>
+              <div class="champ-kda-col">
+                <strong class="${getKdaClass(ratio)}">${ratio}:1 KDA</strong>
+                <span>${(s.kills/s.games).toFixed(1)}/${(s.deaths/s.games).toFixed(1)}/${(s.assists/s.games).toFixed(1)}</span>
+              </div>
+              <div class="champ-wr-col">
+                <strong style="color:${wr >= 55 ? 'var(--green)' : wr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${wr}%</strong>
+                <span>${s.games} gier</span>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      // 5. Main Panel (Table OR Match History)
+      if (activeTab === 'HISTORY') {
+        mainPanelTitle.textContent = `Historia gier (${allMatches.length})`;
+        const sortedMatches = [...allMatches].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 80);
+        mainPanelBody.innerHTML = `
+          <div class="card-body">
+            <div class="match-list">
+              ${sortedMatches.map((m) => {
+                const ratio = m.deaths === 0 ? 'Perfect' : ((m.kills + m.assists) / m.deaths).toFixed(2);
+                return `
+                  <div class="match-card ${m.win ? '' : 'loss'}">
+                    <div class="match-res">
+                      <strong>${m.win ? 'ZWYCIĘSTWO' : 'PORAŻKA'}</strong>
+                      <span>${formatDate(m.timestamp)}</span>
+                    </div>
+                    <img class="match-img" src="${getChampImgUrl(m.champion)}" onerror="this.style.opacity='0.25'" alt="${m.champion}">
+                    <div class="match-champ">
+                      <strong>${m.champion}</strong>
+                      <span>${m.account || ''}</span>
+                    </div>
+                    <div class="match-kda match-hide-sm">
+                      <strong>${m.kills} / <b class="d">${m.deaths}</b> / ${m.assists}</strong>
+                      <span class="${getKdaClass(ratio)}">${ratio} KDA</span>
+                    </div>
+                    <div class="match-hide-sm" style="text-align:right;">
+                      <span class="match-role-tag">${ROLE_LABELS[m.role] || m.role || '-'}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const sourceMap = activeTab === 'ALL' ? globalChamps : roleChamps[activeTab] || {};
+      const titleLabel = activeTab === 'ALL' ? 'Wszystkie role — statystyki postaci' : `Rola: ${ROLE_LABELS[activeTab]}`;
+      const rows = Object.entries(sourceMap).sort((a, b) => {
+        const sa = a[1], sb = b[1];
+        let vA = sa.games, vB = sb.games;
+        if (sortState.key === 'wr') { vA = sa.wins / sa.games; vB = sb.wins / sb.games; }
+        else if (sortState.key === 'kda') { vA = getKdaNum(sa); vB = getKdaNum(sb); }
+        if (vA === vB) return sb.games - sa.games;
+        return sortState.dir === 'desc' ? vB - vA : vA - vB;
+      });
+
+      mainPanelTitle.textContent = `${titleLabel} (${rows.length} postaci)`;
+
+      if (!rows.length) {
+        mainPanelBody.innerHTML = '<div class="empty-state">Brak gier na tej roli.</div>';
+        return;
+      }
+
+      mainPanelBody.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Champion</th>
+              <th class="sortable ${sortState.key === 'games' ? 'active-sort' : ''}" onclick="setSort('games')">Gry${sortArrow('games')}</th>
+              <th class="sortable ${sortState.key === 'wr' ? 'active-sort' : ''}" onclick="setSort('wr')">Winratio${sortArrow('wr')}</th>
+              <th class="sortable ${sortState.key === 'kda' ? 'active-sort' : ''}" onclick="setSort('kda')">KDA${sortArrow('kda')}</th>
+              <th>Średnie staty</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([champ, s]) => {
+              const wr = ((s.wins / s.games) * 100).toFixed(1);
+              const ratio = s.deaths === 0 ? 'Perfect' : ((s.kills + s.assists) / s.deaths).toFixed(2);
+              return `
+                <tr>
+                  <td>
+                    <div class="td-champ">
+                      <img src="${getChampImgUrl(champ)}" onerror="this.style.opacity='0.25'" alt="${champ}">
+                      <span>${champ}</span>
+                    </div>
+                  </td>
+                  <td><strong>${s.games}</strong> <span style="color:var(--text-muted); font-size:12px;">(${s.wins}W/${s.games - s.wins}L)</span></td>
+                  <td>
+                    <div class="wr-bar-wrap">
+                      <div class="wr-bar"><div class="wr-bar-fill" style="width:${wr}%"></div></div>
+                      <strong style="color:${wr >= 55 ? 'var(--green)' : wr >= 48 ? 'var(--yellow)' : 'var(--loss-accent)'}">${wr}%</strong>
+                    </div>
+                  </td>
+                  <td class="${getKdaClass(ratio)}">${ratio}</td>
+                  <td style="color:var(--text-muted);">${(s.kills/s.games).toFixed(1)} / <b style="color:var(--loss-accent);">${(s.deaths/s.games).toFixed(1)}</b> / ${(s.assists/s.games).toFixed(1)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    document.querySelectorAll('#roleTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#roleTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
 
     document.getElementById('addBtn').addEventListener('click', () => {
       const raw = document.getElementById('riotIdInput').value.trim();
@@ -589,16 +793,20 @@
       renderAccounts();
     });
 
+    document.getElementById('riotIdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       if (!confirm('Usunąć lokalną historię z tej przeglądarki?')) return;
       savedMatches = {};
       saveMatches();
-      renderStats();
-      document.getElementById('statusText').textContent = 'Lokalna historia wyczyszczona.';
+      renderAll();
+      document.getElementById('statusText').textContent = 'Historia wyczyszczona.';
     });
 
     document.getElementById('fetchBtn').addEventListener('click', async () => {
-      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      if (!accounts.length) return alert('Najpierw dodaj konto.');
       const count = document.getElementById('countSelect').value;
       const statusText = document.getElementById('statusText');
       let addedCount = 0;
@@ -615,16 +823,16 @@
             if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
           }
         } catch (e) { errors.push(`${acc.gameName}#${acc.tagLine}: błąd połączenia`); }
-        if (idx < accounts.length - 1) await sleep(2500);
+        if (idx < accounts.length - 1) await sleep(2000);
       }
 
       saveMatches();
-      renderStats();
-      statusText.textContent = errors.length ? `Dodano ${addedCount} meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
+      renderAll();
+      statusText.textContent = errors.length ? `Dodano ${addedCount}. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} nowych meczów.`;
     });
 
     document.getElementById('fetchOlderBtn').addEventListener('click', async () => {
-      if (!accounts.length) return alert('Najpierw dodaj przynajmniej jedno konto.');
+      if (!accounts.length) return alert('Najpierw dodaj konto.');
       const statusText = document.getElementById('statusText');
       let addedCount = 0;
       const errors = [];
@@ -642,12 +850,12 @@
             if (!savedMatches[m.id]) { savedMatches[m.id] = m; addedCount += 1; }
           }
         } catch (e) { errors.push(`${accId}: błąd połączenia`); }
-        if (idx < accounts.length - 1) await sleep(2500);
+        if (idx < accounts.length - 1) await sleep(2000);
       }
 
       saveMatches();
-      renderStats();
-      statusText.textContent = errors.length ? `Dopisano ${addedCount} starszych meczów. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
+      renderAll();
+      statusText.textContent = errors.length ? `Dopisano ${addedCount} starszych. Błędy: ${errors.join(' | ')}` : `Gotowe! Dopisano ${addedCount} starszych meczów.`;
     });
 
     async function loadLatestDdragonVersion() {
@@ -657,13 +865,13 @@
         const versions = await res.json();
         if (Array.isArray(versions) && versions.length > 0) {
           ddragonVersion = versions[0];
-          renderStats();
+          renderAll();
         }
       } catch (e) {}
     }
 
     renderAccounts();
-    renderStats();
+    renderAll();
     loadLatestDdragonVersion();
   </script>
 </body>
