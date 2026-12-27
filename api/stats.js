@@ -1,97 +1,107 @@
+const REGION_MAP = {
+  EUNE: 'europe',
+  EUW: 'europe',
+  NA: 'americas'
+};
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-module.exports = async function handler(req, res) {
-  const { gameName, tagLine, region = 'EUNE', count = 40, start = 0 } = req.query;
-  const API_KEY = process.env.RIOT_API_KEY;
-  const SUPABASE_URL = process.env.SUPABASE_URL;
-  const SUPABASE_KEY = process.env.SUPABASE_KEY;
+async function riotFetch(url, apiKey, retries = 3) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url, {
+      headers: { 'X-Riot-Token': apiKey }
+    });
 
-  if (!API_KEY) {
-    return res.status(500).json({ error: 'Brak ustawionego RIOT_API_KEY w zmiennych środowiskowych Vercel.' });
+    if (res.status === 429 && attempt < retries) {
+      const retryAfter = parseInt(res.headers.get('retry-after') || '2', 10);
+      await sleep((retryAfter + 1) * 1000);
+      continue;
+    }
+
+    return res;
+  }
+}
+
+export default async function handler(req, res) {
+  const { gameName, tagLine, region = 'EUNE', count = '20', start = '0' } = req.query;
+  const apiKey = process.env.RIOT_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Brak zmiennej RIOT_API_KEY na Vercel' });
   }
   if (!gameName || !tagLine) {
-    return res.status(400).json({ error: 'Podaj gameName i tagLine.' });
+    return res.status(400).json({ error: 'Brak gameName lub tagLine' });
   }
 
-  const regionalRouting = region.toUpperCase() === 'NA' ? 'americas' : 'europe';
-  const headers = { 'X-Riot-Token': API_KEY };
+  const routing = REGION_MAP[region] || 'europe';
+  const safeCount = Math.min(Math.max(parseInt(count, 10) || 20, 1), 40);
+  const safeStart = Math.max(parseInt(start, 10) || 0, 0);
 
   try {
-    const accountUrl = `https://${regionalRouting}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
-    const accRes = await fetch(accountUrl, { headers });
+    const accUrl = `https://${routing}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
+    const accRes = await riotFetch(accUrl, apiKey);
     if (!accRes.ok) {
-      return res.status(accRes.status).json({ error: `Błąd konta ${gameName}#${tagLine} (status ${accRes.status}).` });
+      return res.status(accRes.status).json({ error: `Riot Account API błąd ${accRes.status}` });
     }
-    const { puuid } = await accRes.json();
+    const accData = await accRes.json();
+    const puuid = accData.puuid;
 
-    const matchCount = Math.min(Number(count) || 40, 40);
-    const startIndex = Math.max(Number(start) || 0, 0);
-    const idsUrl = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=420&start=${startIndex}&count=${matchCount}`;
-    const idsRes = await fetch(idsUrl, { headers });
+    const idsUrl = `https://${routing}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?start=${safeStart}&count=${safeCount}`;
+    const idsRes = await riotFetch(idsUrl, apiKey);
     if (!idsRes.ok) {
-      return res.status(idsRes.status).json({ error: `Błąd listy meczów (status ${idsRes.status}).` });
+      return res.status(idsRes.status).json({ error: `Riot Match IDs błąd ${idsRes.status}` });
     }
     const matchIds = await idsRes.json();
 
     const matches = [];
-    const chunkSize = 4;
+    const accLabel = `${gameName}#${tagLine}`;
 
-    for (let i = 0; i < matchIds.length; i += chunkSize) {
-      const chunk = matchIds.slice(i, i + chunkSize);
-      const responses = await Promise.all(
-        chunk.map((id) =>
-          fetch(`https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/${id}`, { headers })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null)
-        )
-      );
+    for (const matchId of matchIds) {
+      await sleep(120);
+      const mUrl = `https://${routing}.api.riotgames.com/lol/match/v5/matches/${matchId}`;
+      const mRes = await riotFetch(mUrl, apiKey);
+      if (!mRes.ok) continue;
 
-      for (const match of responses) {
-        if (!match?.info?.participants) continue;
-        if (match.info.gameDuration < 300) continue;
+      const mData = await mRes.json();
+      const info = mData.info;
+      if (!info || !info.participants) continue;
 
-        const me = match.info.participants.find((p) => p.puuid === puuid);
-        if (!me) continue;
+      if (![420, 440, 400, 490].includes(info.queueId)) continue;
 
-        matches.push({
-          id: match.metadata.matchId,
-          account: `${gameName}#${tagLine}`,
-          timestamp: match.info.gameCreation || 0,
-          role: me.teamPosition || 'UNKNOWN',
-          champion: me.championName || 'Unknown',
-          win: Boolean(me.win),
-          kills: me.kills || 0,
-          deaths: me.deaths || 0,
-          assists: me.assists || 0,
-        });
-      }
+      const p = info.participants.find((part) => part.puuid === puuid);
+      if (!p) continue;
 
-      if (i + chunkSize < matchIds.length) {
-        await sleep(350);
-      }
-    }
+      const participants = info.participants.map((part) => ({
+        teamId: part.teamId,
+        puuid: part.puuid,
+        name: part.riotIdGameName
+          ? `${part.riotIdGameName}${part.riotIdTagline ? '#' + part.riotIdTagline : ''}`
+          : (part.summonerName || 'Unknown'),
+        champion: part.championName,
+        role: part.teamPosition || 'UNKNOWN',
+        kills: part.kills || 0,
+        deaths: part.deaths || 0,
+        assists: part.assists || 0,
+        win: Boolean(part.win),
+        isMe: part.puuid === puuid
+      }));
 
-    // Zapis do Supabase (upsert bez nadpisywania/duplikatów)
-    if (SUPABASE_URL && SUPABASE_KEY && matches.length > 0) {
-      await fetch(`${SUPABASE_URL}/rest/v1/matches?on_conflict=id`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=ignore-duplicates',
-        },
-        body: JSON.stringify(matches),
+      matches.push({
+        id: matchId,
+        account: accLabel,
+        timestamp: info.gameEndTimestamp || info.gameCreation || Date.now(),
+        role: p.teamPosition || 'UNKNOWN',
+        champion: p.championName,
+        win: Boolean(p.win),
+        kills: p.kills || 0,
+        deaths: p.deaths || 0,
+        assists: p.assists || 0,
+        participants
       });
     }
 
-    return res.status(200).json({
-      riotId: `${gameName}#${tagLine}`,
-      region,
-      start: startIndex,
-      matches,
-    });
+    return res.status(200).json({ matches });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message || 'Błąd serwera' });
   }
-};
+}
